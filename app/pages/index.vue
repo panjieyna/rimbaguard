@@ -81,6 +81,7 @@ onBeforeUnmount(() => previewObserver?.disconnect())
         </div>
       </div>
     </section>
+    <LandingClosingInvitation />
   </div>
 </template>
 
