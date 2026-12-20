@@ -8,7 +8,8 @@
 | **Video demo** | [youtu.be/J-vmfoXlex8](https://youtu.be/J-vmfoXlex8) |
 | **Proposal** | [ITRUSH26_semogabisamagang_RimbaGuard.pdf](docs/ITRUSH26_semogabisamagang_RimbaGuard.pdf) |
 | **Akun demo** | Akun pelapor dan petugas tercantum pada Lampiran D proposal yang dikumpulkan ke panitia |
-| **Kompetisi** | Web Development IT RUSH 2026 · Subtema Lingkungan dan Konservasi |
+| **Kompetisi** | Web Development · IT Competition 2026, HIMATIF Politeknik Negeri Indramayu |
+| **Tema** | *Empowering Innovation Through Technology* · Subtema Lingkungan dan Keberlanjutan |
 | **Tim** | semogabisamagang · Institut Teknologi Del |
 
 ![Beranda RimbaGuard](docs/assets/proposal-2026/home-desktop.png)
@@ -27,6 +28,14 @@ RimbaGuard menutup celah itu:
 6. Ringkasan yang disetujui petugas tampil di **peta publik** dengan lokasi yang digeneralisasi.
 
 AI membantu, petugas memutuskan.
+
+## Kesesuaian dengan tema
+
+RimbaGuard menjawab subtema **Lingkungan dan Keberlanjutan** dengan teknologi yang membantu warga dan petugas bekerja bersama:
+
+- **Lingkungan:** warga dapat melaporkan dugaan penebangan liar, kebakaran hutan, pembukaan lahan, aktivitas manusia mencurigakan, dan ancaman lingkungan lainnya, lengkap dengan foto, waktu, dan lokasi yang dapat diperiksa.
+- **Keberlanjutan:** setiap laporan tersimpan bersama keputusan petugas, tindak lanjut, dan riwayat auditnya. Pengamatan warga menjadi catatan yang dapat dipantau sampai selesai, dan peta publik hanya menampilkan ringkasan yang sudah diverifikasi.
+- **Inovasi teknologi:** asisten Gemini membantu warga melengkapi laporan, sedangkan skor prioritas yang dapat dijelaskan membantu petugas menentukan laporan yang perlu diperiksa lebih dulu.
 
 ## Fitur utama
 
@@ -96,7 +105,7 @@ Dokumen lengkap: [PRD](PRD.md), [rencana implementasi](IMPLEMENTATION_PLAN.md), 
 
 ## CI/CD dan deployment
 
-Setiap push ke branch `main` memicu pipeline Jenkins pada [Jenkinsfile](Jenkinsfile):
+Setiap deploy dari branch `main` berjalan melalui pipeline Jenkins pada [Jenkinsfile](Jenkinsfile):
 
 1. **Checkout** kode dari GitHub.
 2. **Install & Test**: `npm ci` lalu 371 unit test Vitest di container `node:24-alpine`. Deploy dibatalkan bila ada tes yang gagal.
@@ -105,6 +114,8 @@ Setiap push ke branch `main` memicu pipeline Jenkins pada [Jenkinsfile](Jenkinsf
 5. **Deploy**: Delcom mengunduh artefak, menjalankan `npm run build` dan `npm start`, lalu pipeline memantau status hingga berhasil.
 
 Variabel lingkungan production (Supabase, Gemini, `NUXT_PUBLIC_APP_URL` berbentuk HTTPS) diisi di tab `.env` website Delcom dan tidak pernah masuk ke repository. Server production menolak berjalan dengan setup mode, konfigurasi Supabase yang tidak lengkap, atau URL aplikasi non-HTTPS.
+
+Proyek Supabase paket gratis dijeda setelah sekitar seminggu tanpa aktivitas. Workflow GitHub Actions [Ping harian Supabase](.github/workflows/ping-supabase.yml) memanggil `/api/public/statistics` di website live setiap hari pukul 08.00 WIB, sehingga database tetap aktif, dan gagal dengan pesan jelas bila website tidak menjawab. Workflow ini juga dapat dijalankan manual dari tab Actions.
 
 ## Menjalankan secara lokal
 
@@ -180,11 +191,12 @@ Renderer memakai Playwright/Chromium dan Sharp yang sudah menjadi dependensi pro
 - **AI dalam produk:** Google Gemini API untuk asisten pelaporan dan analisis awal. Tim tidak melatih model sendiri; keluaran divalidasi skema, disimpan bersama riwayatnya, dan tetap ditinjau petugas.
 - **AI coding assistant:** OpenAI Codex/ChatGPT dan Claude Code (Anthropic) membantu perencanaan, implementasi, peninjauan kode, pengujian, antarmuka, dan dokumentasi. Tim meninjau setiap hasil dan bertanggung jawab atas karya ini.
 - **Video beranda:** *Drone Footage of Trees and Forest* karya Mikhail Nilov dari [Pexels](https://www.pexels.com/video/drone-footage-of-trees-and-forest-6989121/), sesuai [Pexels License](https://www.pexels.com/license/), dikompresi menjadi MP4 tanpa suara 1080p/720p beserta poster.
-- **Gambar dekoratif:** gambar hutan pada halaman Tentang dan autentikasi dibuat dengan OpenAI image generation. Sumber, lisensi, dan prompt seluruh aset, termasuk aset yang pernah dipakai seperti foto Gunung Lempuyang (CC BY 4.0, Vyacheslav Argenberg), tercatat di [catatan aset](public/images/ATTRIBUTION.md).
+- **Foto halaman Tentang:** carousel memuat satu ilustrasi hutan buatan OpenAI image generation dan empat foto Wikimedia Commons berlisensi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) yang dipotong untuk kartu: akar pohon mengkundor (Chamberlain of Nilai), Hutan Mangrove Langsa (M. Wildan Faris), orangutan sumatra di Bukit Lawang (HaidirAndiNovianto), dan Air Terjun Lorong Watu, Bengkulu Utara (RahmadHimawan Photography). Nama fotografer, tautan sumber, dan lisensi tampil di setiap kartu.
+- **Gambar dekoratif lain:** panorama hutan pada halaman masuk dan daftar dibuat dengan OpenAI image generation. Sumber, lisensi, dan prompt seluruh aset, termasuk aset yang pernah dipakai seperti foto Gunung Lempuyang (CC BY 4.0, Vyacheslav Argenberg), tercatat di [catatan aset](public/images/ATTRIBUTION.md).
 - **Referensi desain:** susunan navigasi dan video beranda terinspirasi dari tata letak [Gojek.io](https://www.gojek.io/); logo dan media Gojek tidak digunakan.
 - **Library:** Nuxt/Vue, Tailwind CSS, Supabase SDK, Zod, Leaflet/OpenStreetMap, leaflet.markercluster, Chart.js, Sharp, Vitest, Playwright, axe-core, dan Inter (Fontsource), sesuai lisensi masing-masing. Peta dasar © OpenStreetMap contributors.
 
-Video dan gambar dekoratif bukan dokumentasi kejadian atau bukti suatu laporan.
+Video, foto, dan gambar dekoratif bukan dokumentasi kejadian atau bukti suatu laporan.
 
 ## Tim semogabisamagang
 
