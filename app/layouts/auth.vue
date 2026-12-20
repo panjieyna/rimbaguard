@@ -2,7 +2,7 @@
   <div class="grid min-h-dvh bg-white lg:grid-cols-2">
     <a href="#main-content" class="sr-only z-50 rounded-lg bg-white p-3 text-forest-900 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Lewati ke konten utama</a>
 
-    <aside class="relative isolate m-3 overflow-hidden rounded-[1.5rem] bg-forest-900 text-white sm:m-4 lg:sticky lg:top-4 lg:h-[calc(100svh-2rem)] lg:self-start" aria-label="RimbaGuard">
+    <aside class="relative isolate overflow-hidden bg-forest-900 text-white lg:sticky lg:top-0 lg:h-svh lg:self-start" aria-label="RimbaGuard">
       <img src="/images/rainforest-panorama-2172.webp" alt="" aria-hidden="true" width="2172" height="724" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center]">
       <div class="auth-shade absolute inset-0 -z-10" aria-hidden="true" />
       <div class="flex min-h-48 flex-col justify-between gap-8 p-6 sm:p-8 lg:h-full lg:min-h-0 lg:p-10 xl:p-12">
