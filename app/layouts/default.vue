@@ -120,10 +120,17 @@ watch(() => route.fullPath, () => {
       <p v-if="logoutError" role="alert" class="page-container form-error bg-warm-white py-3">{{ logoutError }}</p>
     </header>
     <main id="main-content" class="flex-1" tabindex="-1"><slot /></main>
-    <footer class="border-t border-line py-7">
-      <div class="page-container grid gap-5 text-sm leading-6 sm:grid-cols-2">
-        <div><p class="font-medium">© 2026 RimbaGuard</p><p class="mt-1">Protecting Forests Through Intelligence and Community Action.</p></div>
-        <p class="max-w-md sm:justify-self-end sm:text-right">Laporan merupakan informasi awal. Analisis AI membantu pemeriksaan dan tetap memerlukan verifikasi petugas.</p>
+    <!-- On the homepage the footer continues the closing invitation above it:
+         same colour, separated only by a hairline. -->
+    <footer class="site-footer" :class="{ 'site-footer--joined': isHome }">
+      <div class="page-container max-w-7xl">
+        <div class="site-footer-inner">
+          <div>
+            <p class="site-footer-brand"><svg viewBox="0 0 32 32" fill="none" class="size-6 shrink-0" aria-hidden="true"><path d="M16 2 28 7v8c0 7-5 12-12 15C9 27 4 22 4 15V7L16 2Z" stroke="currentColor" stroke-width="1.6" /><path d="m16 8-6 10h4v6h4v-6h4L16 8Z" fill="currentColor" /></svg>© 2026 RimbaGuard</p>
+            <p class="mt-1.5">Protecting Forests Through Intelligence and Community Action.</p>
+          </div>
+          <p class="max-w-md sm:justify-self-end sm:text-right">Laporan merupakan informasi awal. Analisis AI membantu pemeriksaan dan tetap memerlukan verifikasi petugas.</p>
+        </div>
       </div>
     </footer>
   </div>
@@ -145,6 +152,14 @@ watch(() => route.fullPath, () => {
 .public-report-link:hover { background: #285C48; }
 .public-header--home .public-report-link { border-color: white; background: white; color: #173D32; }
 .public-header--home .public-report-link:hover { background: #EAF0E9; }
+.site-footer { background: #173D32; padding-block: 2.25rem; color: #C9D8CC; }
+.site-footer-inner { display: grid; gap: 1.25rem; font-size: 0.875rem; line-height: 1.5rem; }
+.site-footer-brand { display: flex; align-items: center; gap: 0.625rem; font-weight: 600; color: white; }
+.site-footer--joined { padding-top: 0; }
+.site-footer--joined .site-footer-inner { border-top: 1px solid rgb(255 255 255 / 0.14); padding-top: 2rem; }
+@media (min-width: 40rem) {
+  .site-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 80rem) {
   .public-header-inner { min-height: 5.5rem; flex-wrap: nowrap; gap: 1.5rem; padding-block: 0; }
   .public-menu-button { display: none; }
