@@ -14,11 +14,11 @@ const steps = [
     <header class="about-hero">
       <div class="about-hero-copy">
         <p class="eyebrow">Tentang RimbaGuard</p>
-        <h1>Kepedulian Anda,<br> awal perlindungan hutan.</h1>
+        <h1>Kepedulian Anda,<br> awal perlindungan <span class="about-highlight">hutan<svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M2 9c13-6 25-6 38 0s25 6 38 0 25-6 38 0" /></svg></span>.</h1>
         <p class="about-lead">RimbaGuard menghubungkan pengamatan masyarakat dengan pemeriksaan petugas. Laporan Anda membantu menyusun informasi dugaan ancaman terhadap hutan agar dapat ditindaklanjuti.</p>
         <div class="about-actions"><NuxtLink to="/report" class="button-primary">Buat laporan<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></NuxtLink><NuxtLink to="/map" class="about-map-link">Jelajahi peta laporan<span aria-hidden="true">↗</span></NuxtLink></div>
       </div>
-      <div data-scroll-reveal class="about-hero-image" aria-hidden="true"><img src="/images/about-rainforest.webp" srcset="/images/about-rainforest-768.webp 768w, /images/about-rainforest.webp 1254w" sizes="(min-width: 1280px) 520px, (min-width: 1024px) 42vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)" width="1254" height="1254" alt="" decoding="async"></div>
+      <AboutPhotoCarousel class="about-hero-visual" />
     </header>
 
     <section class="about-workflow" aria-labelledby="about-workflow-title">
@@ -47,8 +47,20 @@ const steps = [
 .about-page .button-primary { border-radius: 999px; }
 .about-map-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 500; color: #285C48; }
 .about-map-link:hover { text-decoration: underline; text-underline-offset: 0.25rem; }
-.about-hero-image { min-width: 0; height: 14rem; overflow: hidden; border-radius: 0.75rem; background: #EAF0E9; }
-.about-hero-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.about-highlight { position: relative; display: inline-block; }
+.about-highlight svg { position: absolute; right: -0.05em; bottom: -0.2em; left: -0.05em; width: calc(100% + 0.1em); height: 0.32em; overflow: visible; }
+.about-highlight path { fill: none; stroke: #6E9E7E; stroke-width: 3.5; stroke-linecap: round; /* gap longer than the offset, so the round cap leaves no dot before drawing */ stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1; animation: about-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 700ms forwards; }
+.about-hero-copy > * { animation: about-rise 800ms cubic-bezier(0.2, 0.65, 0.3, 1) both; }
+.about-hero-copy > :nth-child(2) { animation-delay: 80ms; }
+.about-hero-copy > :nth-child(3) { animation-delay: 160ms; }
+.about-hero-copy > :nth-child(4) { animation-delay: 240ms; }
+.about-hero-visual { animation: about-rise 900ms cubic-bezier(0.2, 0.65, 0.3, 1) 200ms both; }
+@keyframes about-rise { from { opacity: 0; translate: 0 1.25rem; } }
+@keyframes about-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .about-hero-copy > *, .about-hero-visual, .about-highlight path { animation: none; }
+  .about-highlight path { stroke-dashoffset: 0; }
+}
 .about-workflow { margin-top: 3rem; border-top: 1px solid #DCE3D8; padding-top: 2.5rem; }
 .about-section-heading { display: grid; align-items: end; gap: 1rem; }
 .about-page h2 { font-size: 1.75rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.025em; color: #173D32; }
@@ -82,14 +94,12 @@ const steps = [
 @media (min-width: 40rem) {
   .about-page { padding-top: 2.5rem; padding-bottom: 4rem; }
   .about-lead { font-size: 1.125rem; line-height: 2rem; }
-  .about-hero-image { height: 20rem; }
   .about-page h2 { font-size: 2rem; }
   .about-human-review { padding: 1.75rem; }
   .about-invitation h2 { font-size: 1.5rem; }
 }
 @media (min-width: 64rem) {
   .about-hero { grid-template-columns: minmax(0,1.1fr) minmax(0,0.9fr); gap: 3rem; }
-  .about-hero-image { height: 21rem; }
   .about-workflow, .about-principles, .about-invitation { margin-top: 4rem; }
   .about-section-heading { grid-template-columns: minmax(0,1.1fr) minmax(0,0.9fr); gap: 3rem; }
   .about-steps { grid-template-columns: repeat(3,minmax(0,1fr)); }

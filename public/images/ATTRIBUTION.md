@@ -71,3 +71,14 @@
 - Changes: resized to 1440 px width, rotated according to original metadata, metadata removed, compressed to WebP. The page uses a responsive display crop.
 - `lempuyang-forest-768.webp` and `lempuyang-forest-1080.webp` are smaller copies of the same derivative (768 px and 1080 px wide), served to narrower screens through `srcset`. The same license and attribution apply.
 - This is an editorial forest photograph, not evidence of any reported incident. No endorsement by the photographer is implied.
+
+# About page carousel — 21 December 2026
+
+The About carousel includes the generated rainforest scene described above and four licensed photographs. The photos have visible credits with links to the originals and the license. Their derivative files use the same [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license.
+
+- `about-forest-roots-{480,864,1296}.webp` comes from [Buttress roots of Mengkundor tree.jpg](https://commons.wikimedia.org/wiki/File:Buttress_roots_of_Mengkundor_tree.jpg) by **Chamberlain of Nilai**. The 3456 × 4608 original was cropped to emphasize the roots, resized, and encoded as WebP.
+- `about-langsa-mangroves-{480,864,1296}.webp` comes from [Hutan Mangrove Sumatera.jpg](https://commons.wikimedia.org/wiki/File:Hutan_Mangrove_Sumatera.jpg) by **M. Wildan Faris**. The 4464 × 7936 original was cropped to emphasize the tidal channel, resized, and encoded as WebP.
+- `about-sumatran-orangutan-{480,864,1296}.webp` comes from [Orangutan Sumatra di Bukit Lawang.jpg](https://commons.wikimedia.org/wiki/File:Orangutan_Sumatra_di_Bukit_Lawang.jpg) by **HaidirAndiNovianto**. The 5184 × 3456 original was cropped around the orangutan and its branch, resized, and encoded as WebP.
+- `about-lorong-watu-{480,864,1296}.webp` comes from [Air Terjun di Hutan Tropis Indonesia.jpg](https://commons.wikimedia.org/wiki/File:Air_Terjun_di_Hutan_Tropis_Indonesia.jpg) by **RahmadHimawan Photography**. The 6000 × 4000 original was cropped around the waterfall and pool, resized, and encoded as WebP.
+
+The older Lempuyang files remain in the asset library with their attribution above.
