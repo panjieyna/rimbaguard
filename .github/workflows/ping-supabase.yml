@@ -1,0 +1,35 @@
+# Supabase free-tier projects pause after about 7 days without activity.
+# This workflow asks the live site for its public statistics once a day. That
+# endpoint runs a database query on every request, so each run counts as real
+# Supabase activity. If the site or database is down, the run fails and GitHub
+# emails the person who last changed this file.
+name: Ping harian Supabase
+
+on:
+  schedule:
+    # Every day at 01:00 UTC (08:00 WIB). GitHub may start it a little late.
+    - cron: '0 1 * * *'
+  # Adds a "Run workflow" button in the Actions tab for manual tests.
+  workflow_dispatch:
+
+# The job only sends one HTTP request, so it needs no repository access.
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Minta statistik publik (menjalankan kueri database)
+        env:
+          PING_URL: https://ifs24044-rimbaguard.s1if.cloud/api/public/statistics
+        run: |
+          status=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
+            --retry 3 --retry-delay 30 --max-time 30 "$PING_URL") || status="000"
+          echo "HTTP $status"
+          cat response.json 2>/dev/null || true
+          echo
+          if [ "$status" != "200" ]; then
+            echo "::error::Ping gagal (HTTP $status). Periksa website live dan status proyek di dashboard Supabase."
+            exit 1
+          fi
