@@ -29,6 +29,14 @@ export const loginSchema = z.strictObject({
     .max(128, 'Kata sandi maksimal 128 karakter.'),
 })
 
+export const forgotPasswordSchema = z.strictObject({
+  email: z.string().trim().pipe(emailSchema),
+})
+
+export const resetPasswordSchema = z.strictObject({
+  newPassword: newPasswordSchema,
+})
+
 /** 'global' signs the account out on every device. */
 export const logoutSchema = z.strictObject({
   scope: z.enum(['local', 'global']).default('local'),

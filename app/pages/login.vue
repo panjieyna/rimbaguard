@@ -38,7 +38,7 @@ async function submit() {
       <p v-if="route.query.registered" role="status" class="notice mt-6">Akun siap digunakan. Silakan masuk.</p>
       <form class="mt-8 space-y-5" novalidate :aria-busy="pending || !ready" @submit.prevent="submit">
         <div><label for="email" class="form-label">Email</label><input id="email" v-model="form.email" class="form-input min-h-13" type="email" autocomplete="email" inputmode="email" required :aria-invalid="Boolean(fields.email)" :aria-describedby="fields.email ? 'email-error' : undefined"><p v-if="fields.email" id="email-error" class="form-error">{{ fields.email[0] }}</p></div>
-        <div><label for="password" class="form-label">Kata sandi</label><UiPasswordInput id="password" v-model="form.password" autocomplete="current-password" :invalid="Boolean(fields.password)" :described-by="fields.password ? 'password-error' : undefined" /><p v-if="fields.password" id="password-error" class="form-error">{{ fields.password[0] }}</p></div>
+        <div><label for="password" class="form-label">Kata sandi</label><UiPasswordInput id="password" v-model="form.password" autocomplete="current-password" :invalid="Boolean(fields.password)" :described-by="fields.password ? 'password-error' : undefined" /><p v-if="fields.password" id="password-error" class="form-error">{{ fields.password[0] }}</p><p class="mt-1 text-right"><NuxtLink to="/forgot-password" class="text-link inline-flex min-h-11 items-center">Lupa kata sandi?</NuxtLink></p></div>
         <p v-if="message" role="alert" class="form-error">{{ message }}</p>
         <button type="submit" class="button-primary min-h-13 w-full font-semibold" :disabled="pending || !ready">{{ pending ? 'Memeriksa akun…' : 'Masuk' }}</button>
       </form>

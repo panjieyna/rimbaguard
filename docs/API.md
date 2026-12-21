@@ -41,9 +41,12 @@ Setiap laporan memiliki `revision`. Aksi petugas mengirim `expectedRevision`. Bi
 
 | Metode | Endpoint | Fungsi |
 |---|---|---|
-| POST | `/api/auth/register` | Registrasi; email konfirmasi dikirim Supabase Auth |
+| POST | `/api/auth/register` | Registrasi. Tanpa konfirmasi email, pengguna langsung masuk (`requiresEmailConfirmation:false`). Bila konfirmasi aktif atau email sudah terdaftar, jawabannya sama: `requiresEmailConfirmation:true`, `user:null` |
 | POST | `/api/auth/login` | Login; sesi di cookie HttpOnly. Dibatasi 30 percobaan per IP dan 10 per email per 15 menit |
 | POST | `/api/auth/logout` | `{ "scope": "local" }` (perangkat ini) atau `{ "scope": "global" }` (semua perangkat) |
+| POST | `/api/auth/forgot-password` | `{ "email" }`. Selalu menjawab `{ "accepted": true }`, terdaftar atau tidak, tanpa menunggu pengiriman email; kegagalan pengiriman hanya dicatat di log server tanpa alamatnya. Dibatasi 20 per IP dan 3 per email per jam |
+| GET | `/auth/callback?token_hash=…&type=recovery` | Tujuan tautan di email. Menyimpan token di cookie HttpOnly selama 1 jam lalu mengarahkan ke `/reset-password`; token belum terpakai dan tidak ada sesi yang dibuat |
+| POST | `/api/auth/reset-password` | `{ "newPassword" }` beserta cookie token tadi; sesi masuk biasa tidak cukup. Setelah berhasil, semua perangkat dikeluarkan. Token tidak valid, terpakai, atau kedaluwarsa dijawab `410 RECOVERY_LINK_INVALID`. Bila token sudah terpakai tetapi kata sandi gagal disimpan, `RECOVERY_RESTART_REQUIRED` meminta tautan baru. Dibatasi 20 per IP per 15 menit |
 | GET | `/api/auth/session` | Identitas aman (`id`, `email`, `fullName`, `role`, `avatarUrl`) atau `null`; tidak pernah token atau path penyimpanan |
 | PATCH | `/api/account/profile` | `{ "fullName" }` (2–100 karakter). Mengganti nama sendiri; dibatasi 10 per 10 menit |
 | POST | `/api/account/password` | `{ "currentPassword", "newPassword" }`. Kata sandi lama diperiksa lewat sesi terpisah yang langsung ditutup; kata sandi baru minimal 12 karakter dan harus berbeda. Setelah berhasil, sesi di perangkat lain dicabut, perangkat ini tetap masuk. Dibatasi 5 per 15 menit |

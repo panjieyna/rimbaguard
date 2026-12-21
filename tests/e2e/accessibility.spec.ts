@@ -78,6 +78,10 @@ test('public pages meet automated WCAG 2.2 AA checks and fit every width', async
     ...await audit(page, '/about', async p => { await expect(p.locator('h1')).toBeVisible({ timeout: 30_000 }) }),
     ...await audit(page, '/login', settled('Masuk ke RimbaGuard.')),
     ...await audit(page, '/register', async p => { await expect(p.locator('h1')).toBeVisible({ timeout: 30_000 }) }),
+    ...await audit(page, '/forgot-password', settled('Lupa kata sandi?')),
+    ...await audit(page, '/reset-password', settled('Perlu tautan baru')),
+    // Same page with the form: opening a reset link only stores its token.
+    ...await audit(page, '/auth/callback?token_hash=accessibility-test&type=recovery', async p => { await expect(p.getByLabel('Kata sandi baru', { exact: true })).toBeVisible({ timeout: 30_000 }) }),
   ]
   expect(problems).toEqual([])
 })

@@ -53,6 +53,12 @@ export interface PasswordChangeResponse {
   otherSessionsSignedOut: boolean
 }
 
+export interface PasswordResetResponse {
+  success: true
+  /** Every device was signed out after the reset, including this one. */
+  allSessionsSignedOut: boolean
+}
+
 export interface SessionResponse {
   user: SessionUser | null
   simulationMode?: true
