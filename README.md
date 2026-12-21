@@ -8,7 +8,8 @@
 | **Video demo** | [youtu.be/J-vmfoXlex8](https://youtu.be/J-vmfoXlex8) |
 | **Proposal** | [ITRUSH26_semogabisamagang_RimbaGuard.pdf](docs/ITRUSH26_semogabisamagang_RimbaGuard.pdf) |
 | **Akun demo** | Akun pelapor dan petugas tercantum pada Lampiran D proposal yang dikumpulkan ke panitia |
-| **Kompetisi** | Web Development IT RUSH 2026 · Subtema Lingkungan dan Konservasi |
+| **Kompetisi** | Web Development · IT Competition 2026, HIMATIF Politeknik Negeri Indramayu |
+| **Tema** | *Empowering Innovation Through Technology* · Subtema Lingkungan dan Keberlanjutan |
 | **Tim** | semogabisamagang · Institut Teknologi Del |
 
 ![Beranda RimbaGuard](docs/assets/proposal-2026/home-desktop.png)
@@ -28,6 +29,14 @@ RimbaGuard menutup celah itu:
 
 AI membantu, petugas memutuskan.
 
+## Kesesuaian dengan tema
+
+RimbaGuard menjawab subtema **Lingkungan dan Keberlanjutan** dengan teknologi yang membantu warga dan petugas bekerja bersama:
+
+- **Lingkungan:** warga dapat melaporkan dugaan penebangan liar, kebakaran hutan, pembukaan lahan, aktivitas manusia mencurigakan, dan ancaman lingkungan lainnya, lengkap dengan foto, waktu, dan lokasi yang dapat diperiksa.
+- **Keberlanjutan:** setiap laporan tersimpan bersama keputusan petugas, tindak lanjut, dan riwayat auditnya. Pengamatan warga menjadi catatan yang dapat dipantau sampai selesai, dan peta publik hanya menampilkan ringkasan yang sudah diverifikasi.
+- **Inovasi teknologi:** asisten Gemini membantu warga melengkapi laporan, sedangkan skor prioritas yang dapat dijelaskan membantu petugas menentukan laporan yang perlu diperiksa lebih dulu.
+
 ## Fitur utama
 
 | Area | Fitur |
@@ -36,7 +45,7 @@ AI membantu, petugas memutuskan.
 | Analisis AI | Kategori indikasi, pengamatan visual, indikator, alasan, saran pemeriksaan, dan riwayat percobaan; keluaran divalidasi skema sebelum disimpan |
 | Prioritas | Skor `rimbaguard-priority-v1` dari keparahan, kelengkapan, kebaruan, dan laporan serupa, lengkap dengan alasan dan versinya |
 | Ruang petugas | Ringkasan, antrean prioritas, detail laporan, verifikasi/penolakan/permintaan informasi, tindak lanjut, publikasi, catatan internal, peta prioritas, dan analitik berbahasa sederhana |
-| Akun | Registrasi dengan konfirmasi email, foto profil, ubah nama dan kata sandi, keluar dari perangkat ini atau semua perangkat |
+| Akun | Registrasi yang langsung masuk tanpa menunggu email (konfirmasi email dapat diaktifkan di Supabase), lupa kata sandi melalui tautan email sekali pakai, foto profil, ubah nama dan kata sandi, keluar dari perangkat ini atau semua perangkat |
 | Publik | Beranda, halaman Tentang, dan peta laporan yang hanya memuat ringkasan terverifikasi |
 | Data uji | Data simulasi ditandai jelas, dipisahkan dari laporan nyata, dan tidak pernah masuk statistik maupun peta publik |
 
@@ -96,15 +105,17 @@ Dokumen lengkap: [PRD](PRD.md), [rencana implementasi](IMPLEMENTATION_PLAN.md), 
 
 ## CI/CD dan deployment
 
-Setiap push ke branch `main` memicu pipeline Jenkins pada [Jenkinsfile](Jenkinsfile):
+Setiap deploy dari branch `main` berjalan melalui pipeline Jenkins pada [Jenkinsfile](Jenkinsfile):
 
 1. **Checkout** kode dari GitHub.
-2. **Install & Test**: `npm ci` lalu 371 unit test Vitest di container `node:24-alpine`. Deploy dibatalkan bila ada tes yang gagal.
+2. **Install & Test**: `npm ci` lalu 399 unit test Vitest di container `node:24-alpine`. Deploy dibatalkan bila ada tes yang gagal.
 3. **Package**: aplikasi dibungkus tanpa `node_modules`, `.env`, dan hasil build lokal.
 4. **Publish** artefak ke Jenkins.
 5. **Deploy**: Delcom mengunduh artefak, menjalankan `npm run build` dan `npm start`, lalu pipeline memantau status hingga berhasil.
 
 Variabel lingkungan production (Supabase, Gemini, `NUXT_PUBLIC_APP_URL` berbentuk HTTPS) diisi di tab `.env` website Delcom dan tidak pernah masuk ke repository. Server production menolak berjalan dengan setup mode, konfigurasi Supabase yang tidak lengkap, atau URL aplikasi non-HTTPS.
+
+Proyek Supabase paket gratis dijeda setelah sekitar seminggu tanpa aktivitas. Workflow GitHub Actions [Ping harian Supabase](.github/workflows/ping-supabase.yml) memanggil `/api/public/statistics` di website live setiap hari pukul 08.00 WIB, sehingga database tetap aktif, dan gagal dengan pesan jelas bila website tidak menjawab. Workflow ini juga dapat dijalankan manual dari tab Actions.
 
 ## Menjalankan secara lokal
 
@@ -136,9 +147,11 @@ Untuk menjalankan hasil build production secara lokal: `npm.cmd run build`, lalu
    | [JALANKAN_ASISTEN_PELAPORAN.sql](supabase/JALANKAN_ASISTEN_PELAPORAN.sql) | Draf dan asisten pelaporan | `1..26` |
 
    Jalankan seluruh isi file pada query baru di SQL Editor. Fixture pengujian dibatalkan sebelum commit.
-3. Pada **Auth → URL Configuration**, isi Site URL dengan URL aplikasi dan tambahkan `<URL aplikasi>/auth/callback` ke Redirect URLs. Konfirmasi email memakai PKCE di server dan cookie HttpOnly.
-4. Jalankan `npm.cmd run check:services` untuk memeriksa koneksi dan skema dasar.
-5. Peran admin hanya dapat diberikan operator melalui SQL Editor sesuai [prosedur admin](supabase/README.md#restricted-first-admin-provisioning). Tidak ada password admin bawaan.
+3. Pada **Auth → URL Configuration**, isi Site URL dengan URL aplikasi dan tambahkan `<URL aplikasi>/auth/callback` ke Redirect URLs. Untuk development, tambahkan juga `http://localhost:3000/auth/callback`. Konfirmasi email memakai PKCE di server dan cookie HttpOnly.
+4. Pada **Authentication → Sign In / Providers**, bagian **User Signups**, matikan **Confirm email** agar pendaftar langsung masuk. Biarkan **Enable email provider** tetap aktif karena sakelar itu mengatur seluruh login email. Layanan email bawaan Supabase hanya mengirim ke anggota tim proyek, sehingga pendaftar umum tidak akan menerima email konfirmasi. Konsekuensinya, alamat email pendaftar tidak diverifikasi. Bila konfirmasi ingin diaktifkan kembali, pasang SMTP sendiri terlebih dahulu; aplikasi menangani kedua mode tanpa perubahan kode.
+5. Fitur lupa kata sandi memerlukan SMTP sendiri agar email sampai ke semua pengguna. Pada **Authentication → Emails → SMTP Settings**, aktifkan custom SMTP. Contoh untuk Gmail: host `smtp.gmail.com`, port `465` atau `587`, username dan sender email berupa alamat Gmail pengirim, dan password berupa [App Password](https://myaccount.google.com/apppasswords), bukan kata sandi akun. Setelah itu, pada **Authentication → Emails → Templates → Reset password**, ganti isinya dengan [reset-password.html](supabase/email-templates/reset-password.html). Template bawaan Supabase tidak didukung karena tautannya hanya berlaku di browser yang memintanya. App Password hanya disimpan di Supabase, tidak di `.env` atau repository.
+6. Jalankan `npm.cmd run check:services` untuk memeriksa koneksi dan skema dasar.
+7. Peran admin hanya dapat diberikan operator melalui SQL Editor sesuai [prosedur admin](supabase/README.md#restricted-first-admin-provisioning). Tidak ada password admin bawaan.
 
 ### Gemini
 
@@ -148,7 +161,7 @@ Buat key di [Google AI Studio](https://aistudio.google.com/apikey) dan isi `GEMI
 
 ```powershell
 npm.cmd run typecheck
-npm.cmd run test              # 371 unit test (juga dijalankan Jenkins pada setiap deploy)
+npm.cmd run test              # 399 unit test (juga dijalankan Jenkins pada setiap deploy)
 npm.cmd run build
 npm.cmd run check:services    # koneksi dan skema Supabase
 npm.cmd run check:reporting   # ledger unggahan dan RPC statistik
@@ -158,7 +171,7 @@ npm.cmd run test:e2e:ui       # regresi desain dan aksesibilitas
 ```
 
 - `check:degraded` memastikan API menjawab 503 dengan cepat saat database tidak terjangkau, halaman menampilkan "belum dapat dimuat" alih-alih angka nol, tidak ada kunci yang bocor, dan production menolak konfigurasi yang tidak aman.
-- `accessibility.spec.ts` memindai 14 halaman dengan axe (WCAG 2.0/2.1/2.2 A dan AA) dan memastikan tidak ada scroll horizontal pada 375–1440 px.
+- `accessibility.spec.ts` memindai 16 halaman dengan axe (WCAG 2.0/2.1/2.2 A dan AA) dan memastikan tidak ada scroll horizontal pada 375–1440 px.
 - `security.spec.ts` menguji akses anonim, origin/CSRF, tipe konten, ukuran body, header keamanan, bukti privat, penyalahgunaan unggahan, kepemilikan laporan, rate limit, cache halaman bersesi, dan sesi setelah "keluar dari semua perangkat".
 - `journey.spec.ts` menjalankan perjalanan lengkap pelapor → AI → petugas → pelapor. Uji yang memanggil Gemini nyata hanya aktif dengan `E2E_GEMINI_LIVE=true`.
 
@@ -180,17 +193,10 @@ Renderer memakai Playwright/Chromium dan Sharp yang sudah menjadi dependensi pro
 - **AI dalam produk:** Google Gemini API untuk asisten pelaporan dan analisis awal. Tim tidak melatih model sendiri; keluaran divalidasi skema, disimpan bersama riwayatnya, dan tetap ditinjau petugas.
 - **AI coding assistant:** OpenAI Codex/ChatGPT dan Claude Code (Anthropic) membantu perencanaan, implementasi, peninjauan kode, pengujian, antarmuka, dan dokumentasi. Tim meninjau setiap hasil dan bertanggung jawab atas karya ini.
 - **Video beranda:** *Drone Footage of Trees and Forest* karya Mikhail Nilov dari [Pexels](https://www.pexels.com/video/drone-footage-of-trees-and-forest-6989121/), sesuai [Pexels License](https://www.pexels.com/license/), dikompresi menjadi MP4 tanpa suara 1080p/720p beserta poster.
-- **Gambar dekoratif:** gambar hutan pada halaman Tentang dan autentikasi dibuat dengan OpenAI image generation. Sumber, lisensi, dan prompt seluruh aset, termasuk aset yang pernah dipakai seperti foto Gunung Lempuyang (CC BY 4.0, Vyacheslav Argenberg), tercatat di [catatan aset](public/images/ATTRIBUTION.md).
+- **Foto halaman Tentang:** carousel memuat satu ilustrasi hutan buatan OpenAI image generation dan empat foto Wikimedia Commons berlisensi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) yang dipotong untuk kartu: akar pohon mengkundor (Chamberlain of Nilai), Hutan Mangrove Langsa (M. Wildan Faris), orangutan sumatra di Bukit Lawang (HaidirAndiNovianto), dan Air Terjun Lorong Watu, Bengkulu Utara (RahmadHimawan Photography). Nama fotografer, tautan sumber, dan lisensi tampil di setiap kartu.
+- **Gambar dekoratif lain:** panorama hutan pada halaman masuk dan daftar dibuat dengan OpenAI image generation. Sumber, lisensi, dan prompt seluruh aset, termasuk aset yang pernah dipakai seperti foto Gunung Lempuyang (CC BY 4.0, Vyacheslav Argenberg), tercatat di [catatan aset](public/images/ATTRIBUTION.md).
 - **Referensi desain:** susunan navigasi dan video beranda terinspirasi dari tata letak [Gojek.io](https://www.gojek.io/); logo dan media Gojek tidak digunakan.
 - **Library:** Nuxt/Vue, Tailwind CSS, Supabase SDK, Zod, Leaflet/OpenStreetMap, leaflet.markercluster, Chart.js, Sharp, Vitest, Playwright, axe-core, dan Inter (Fontsource), sesuai lisensi masing-masing. Peta dasar © OpenStreetMap contributors.
 
-Video dan gambar dekoratif bukan dokumentasi kejadian atau bukti suatu laporan.
+Video, foto, dan gambar dekoratif bukan dokumentasi kejadian atau bukti suatu laporan.
 
-## Tim semogabisamagang
-
-Institut Teknologi Del
-
-- Panji Ananda Lumbantoruan (Ketua)
-- Daniel Simanjuntak
-- Jose Simon Harris Purba
-- Martulut Simbolon

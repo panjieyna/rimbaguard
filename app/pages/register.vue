@@ -36,9 +36,11 @@ async function submit() {
       <h1 id="register-title" class="mt-3 text-[2rem] leading-tight font-semibold tracking-[-0.025em] text-forest-900 sm:text-[2.25rem]">Jaga hutan, bersama.</h1>
       <p class="mt-4 text-base leading-7 text-charcoal/80">Buat akun untuk menyampaikan laporan dan memantau tindak lanjutnya.</p>
       <div v-if="confirmationSent" class="notice mt-8" role="status">
-        <h2 class="text-lg font-semibold text-forest-900">Periksa email Anda</h2>
-        <p class="mt-2">Jika pendaftaran dapat diproses, tautan konfirmasi akan dikirim ke email yang Anda masukkan. Periksa folder spam juga.</p>
-        <NuxtLink to="/login" class="text-link mt-4 inline-block">Kembali ke halaman masuk</NuxtLink>
+        <!-- Shown both for an address that already has an account and for a
+             confirmation email, so it never reveals which one applies. -->
+        <h2 class="text-lg font-semibold text-forest-900">Masuk atau periksa email Anda</h2>
+        <p class="mt-2">Jika email ini sudah memiliki akun, silakan masuk dengan kata sandinya. Jika pendaftaran memerlukan konfirmasi, tautannya dikirim ke email yang Anda masukkan. Periksa folder spam juga.</p>
+        <NuxtLink to="/login" class="text-link mt-4 inline-block">Masuk ke akun</NuxtLink>
       </div>
       <form v-else class="mt-8 space-y-5" novalidate :aria-busy="pending || !ready" @submit.prevent="submit">
         <div><label for="fullName" class="form-label">Nama lengkap</label><input id="fullName" v-model="form.fullName" class="form-input min-h-13" autocomplete="name" required :aria-invalid="Boolean(fields.fullName)" :aria-describedby="fields.fullName ? 'name-error' : undefined"><p v-if="fields.fullName" id="name-error" class="form-error">{{ fields.fullName[0] }}</p></div>

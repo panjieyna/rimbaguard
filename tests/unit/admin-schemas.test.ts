@@ -46,7 +46,9 @@ describe('officer action contracts', () => {
     expect(analyticsFiltersSchema.parse({})).toEqual({ days: 30, dataset: 'real' })
     expect(analyticsFiltersSchema.parse({ days: '90', dataset: 'simulation' })).toEqual({ days: 90, dataset: 'simulation' })
     expect(analyticsFiltersSchema.safeParse({ days: '12' }).success).toBe(false)
-    expect(analyticsFiltersSchema.safeParse({ dataset: 'all' }).success).toBe(false)
+    expect(analyticsFiltersSchema.parse({ days: 'all', dataset: 'all' })).toEqual({ days: 'all', dataset: 'all' })
+    expect(analyticsFiltersSchema.safeParse({ days: ['30', 'all'] }).success).toBe(false)
+    expect(analyticsFiltersSchema.safeParse({ dataset: 'unknown' }).success).toBe(false)
   })
 
   it('signs out locally unless every device is requested', () => {

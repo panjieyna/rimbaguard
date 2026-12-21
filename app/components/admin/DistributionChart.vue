@@ -43,16 +43,15 @@ const shareWidth = (value: number) => props.total > 0 ? `${Math.min(100, value /
     <p v-if="absent.length" class="distribution-absent"><strong>Tidak ada {{ unit }}:</strong> {{ absent.map(item => item.label).join(', ') }}.</p>
     <p v-if="note" class="distribution-note">{{ note }}</p>
 
-    <details class="distribution-table">
-      <summary><span>Lihat data sebagai tabel</span><AdminIcon name="chevron-down" class="table-chevron size-4" /></summary>
+    <AdminChartDataDrawer :title="title">
       <table>
         <caption class="sr-only">{{ title }}</caption>
-        <thead><tr><th scope="col">{{ itemHeading }}</th><th scope="col" class="table-count">Jumlah</th></tr></thead>
+        <thead><tr><th scope="col">{{ itemHeading }}</th><th scope="col">Jumlah</th></tr></thead>
         <tbody>
-          <tr v-for="item in items" :key="item.key"><th scope="row">{{ item.label }}</th><td class="table-count">{{ formatCount(item.value) }} ({{ formatPercent(item.value, total) }})</td></tr>
+          <tr v-for="item in items" :key="item.key"><th scope="row">{{ item.label }}</th><td>{{ formatCount(item.value) }} ({{ formatPercent(item.value, total) }})</td></tr>
         </tbody>
       </table>
-    </details>
+    </AdminChartDataDrawer>
   </figure>
 </template>
 
@@ -72,18 +71,6 @@ const shareWidth = (value: number) => props.total > 0 ? `${Math.min(100, value /
 .distribution-absent { margin-top: 0.875rem; border-radius: 0.75rem; background: #F4F6F2; padding: 0.75rem 1rem; font-size: 0.9375rem; line-height: 1.5rem; color: #46564C; }
 .distribution-absent strong { font-weight: 600; color: #173D32; }
 .distribution-note { margin-top: 0.875rem; font-size: 0.875rem; line-height: 1.375rem; color: #5C665F; }
-.distribution-table { margin-top: 1rem; border-top: 1px solid #E5E8E3; padding-top: 0.5rem; }
-.distribution-table summary { display: flex; min-height: 2.75rem; cursor: pointer; align-items: center; justify-content: space-between; gap: 0.75rem; list-style: none; font-size: 0.9375rem; font-weight: 600; line-height: 1.5rem; color: #285C48; }
-.distribution-table summary::-webkit-details-marker { display: none; }
-.distribution-table summary:hover > span { text-decoration: underline; text-underline-offset: 0.25rem; }
-.distribution-table[open] .table-chevron { transform: rotate(180deg); }
-.distribution-table table { width: 100%; margin-top: 0.5rem; border-collapse: collapse; text-align: left; font-size: 0.9375rem; line-height: 1.5rem; }
-.distribution-table th, .distribution-table td { border-bottom: 1px solid #E5EAE2; padding: 0.625rem 0.75rem; overflow-wrap: anywhere; }
-.distribution-table thead { background: #F4F6F2; color: #46564C; }
-.distribution-table thead th { font-weight: 600; }
-.distribution-table tbody th { font-weight: 400; color: #242B28; }
-/* Number columns shrink to their content and never break mid-word; names take the rest. */
-.distribution-table .table-count { width: 1%; overflow-wrap: normal; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 25rem) {
   .distribution-label-row { flex-direction: column; gap: 0.125rem; }
 }

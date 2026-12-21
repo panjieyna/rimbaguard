@@ -4,7 +4,8 @@ import type { ReportRow } from '../../shared/types/database'
 import type { AdminAnalytics, AdminDashboardResponse, AdminQueueResponse, AdminSettingsResponse } from '../../shared/types/admin-api'
 import { REPORT_STATUSES, THREAT_CATEGORIES } from '../../shared/constants/domain'
 import { SCORING_VERSION } from '../../shared/constants/scoring'
-import { ANALYTICS_DATASETS, ANALYTICS_RANGES } from '../../shared/constants/workflow'
+import { ANALYTICS_DAY_RANGES } from '../../shared/constants/workflow'
+import { MAP_PAGE_SIZE } from '../../shared/schemas/map'
 import {
   ADMIN_QUEUE_PAGE_SIZE, type AnalyticsFilters, type CategoryCorrectionInput, type PublicationInput,
   type QueueFilters, type StatusChangeInput, type WithdrawalInput,
@@ -28,8 +29,8 @@ const analyticsSchema = z.object({
   daily: z.array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), count })).min(1).max(366),
   range: z.object({
     from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    days: z.literal([...ANALYTICS_RANGES]),
-    timezone: z.literal('Asia/Jakarta'), dataset: z.enum(ANALYTICS_DATASETS),
+    days: z.literal(ANALYTICS_DAY_RANGES),
+    timezone: z.literal('Asia/Jakarta'), dataset: z.enum(['real', 'simulation']),
   }),
 })
 
@@ -59,12 +60,110 @@ export function throwAdminDatabaseError(error: { code?: string; message?: string
   throw databaseUnavailable()
 }
 
-export async function getAnalytics(actor: SessionUser, filters: AnalyticsFilters): Promise<AdminAnalytics> {
-  const { data, error } = await getServiceDatabase().rpc('admin_analytics', { p_actor_id: actor.id, p_dataset: filters.dataset, p_days: filters.days })
+async function readAnalytics(actor: SessionUser, dataset: 'real' | 'simulation', days: (typeof ANALYTICS_DAY_RANGES)[number]) {
+  const { data, error } = await getServiceDatabase().rpc('admin_analytics', { p_actor_id: actor.id, p_dataset: dataset, p_days: days })
   if (error) throwAdminDatabaseError(error)
   const result = analyticsSchema.safeParse(data)
   if (!result.success) throw databaseUnavailable()
   return result.data
+}
+
+function combineAnalytics(real: Awaited<ReturnType<typeof readAnalytics>>, simulation: Awaited<ReturnType<typeof readAnalytics>>): AdminAnalytics {
+  if (real.range.from !== simulation.range.from || real.range.to !== simulation.range.to
+    || real.daily.length !== simulation.daily.length) throw databaseUnavailable()
+
+  const summary = { ...real.summary }
+  for (const key of Object.keys(summary) as (keyof typeof summary)[]) summary[key] += simulation.summary[key]
+
+  return {
+    summary,
+    rangeTotal: real.rangeTotal + simulation.rangeTotal,
+    statusCounts: real.statusCounts.map(row => ({ ...row, count: row.count + (simulation.statusCounts.find(item => item.status === row.status)?.count ?? 0) })),
+    categoryCounts: real.categoryCounts.map(row => ({ ...row, count: row.count + (simulation.categoryCounts.find(item => item.category === row.category)?.count ?? 0) })),
+    daily: real.daily.map((row, index) => {
+      const other = simulation.daily[index]
+      if (other?.date !== row.date) throw databaseUnavailable()
+      return { date: row.date, count: row.count + other.count }
+    }),
+    range: { ...real.range, dataset: 'all' },
+  }
+}
+
+const wibDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' })
+
+async function readAllTimeAnalytics(actor: SessionUser, dataset: AnalyticsFilters['dataset']): Promise<AdminAnalytics> {
+  const db = getServiceDatabase()
+  const statuses = new Map(REPORT_STATUSES.map(status => [status, 0]))
+  const categories = new Map(THREAT_CATEGORIES.map(category => [category, 0]))
+  const months = new Map<string, number>()
+  const seen = new Set<string>()
+  let total: number | undefined
+  let highPriority = 0
+  let from: string | undefined
+  let to = wibDay.format(new Date())
+
+  // Reuse the admin-only projection so historical reports use the same categories and scores.
+  do {
+    const offset = seen.size
+    const { data, error } = await db.rpc('admin_map_reports', {
+      p_actor_id: actor.id, p_dataset: dataset, p_limit: MAP_PAGE_SIZE, p_offset: offset,
+    })
+    if (error) throwAdminDatabaseError(error)
+    const page = adminPageSchema.safeParse(data)
+    if (!page.success) throw databaseUnavailable()
+    total ??= page.data.total
+    if (page.data.total !== total || page.data.reports.length !== Math.min(MAP_PAGE_SIZE, total - offset)) throw databaseUnavailable()
+
+    for (const report of page.data.reports) {
+      if (seen.has(report.id)) throw databaseUnavailable()
+      seen.add(report.id)
+      const date = wibDay.format(new Date(report.createdAt))
+      if (!from || date < from) from = date
+      if (date > to) to = date
+      const month = `${date.slice(0, 7)}-01`
+      months.set(month, (months.get(month) ?? 0) + 1)
+      statuses.set(report.status, statuses.get(report.status)! + 1)
+      categories.set(report.effectiveCategory, categories.get(report.effectiveCategory)! + 1)
+      if (report.status !== 'rejected' && report.status !== 'resolved' && report.priority?.level === 'high') highPriority++
+    }
+  } while (seen.size < total)
+
+  const monthly: NonNullable<AdminAnalytics['monthly']> = []
+  if (from) {
+    const cursor = new Date(`${from.slice(0, 7)}-01T00:00:00Z`)
+    const lastMonth = new Date(`${to.slice(0, 7)}-01T00:00:00Z`)
+    for (; cursor <= lastMonth; cursor.setUTCMonth(cursor.getUTCMonth() + 1)) {
+      const date = cursor.toISOString().slice(0, 10)
+      monthly.push({ date, count: months.get(date) ?? 0 })
+    }
+  }
+
+  const inProgress = statuses.get('in_progress')!
+  const resolved = statuses.get('resolved')!
+  return {
+    summary: {
+      total, highPriority, inProgress, resolved,
+      pendingVerification: statuses.get('pending_verification')!,
+      analysisFailed: statuses.get('analysis_failed')!,
+      needsMoreInformation: statuses.get('needs_more_information')!,
+      verified: statuses.get('verified')! + inProgress + resolved,
+      rejected: statuses.get('rejected')!,
+    },
+    rangeTotal: total,
+    statusCounts: [...statuses].map(([status, count]) => ({ status, count })),
+    categoryCounts: [...categories].map(([category, count]) => ({ category, count })),
+    daily: [],
+    monthly,
+    range: { from: from ?? to, to, days: 'all', timezone: 'Asia/Jakarta', dataset },
+  }
+}
+
+export async function getAnalytics(actor: SessionUser, { days, dataset }: AnalyticsFilters): Promise<AdminAnalytics> {
+  if (days === 'all') return readAllTimeAnalytics(actor, dataset)
+  if (dataset !== 'all') return readAnalytics(actor, dataset, days)
+
+  const [real, simulation] = await Promise.all([readAnalytics(actor, 'real', days), readAnalytics(actor, 'simulation', days)])
+  return combineAnalytics(real, simulation)
 }
 
 async function readQueue(actor: SessionUser, filters: QueueFilters, pageSize: number) {

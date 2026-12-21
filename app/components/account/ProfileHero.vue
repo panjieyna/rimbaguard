@@ -111,7 +111,7 @@ function remove() {
 </template>
 
 <style scoped>
-.profile-hero { min-width: 0; border: 1px solid #E1E7DE; border-radius: 1rem; background: #FFFFFF; box-shadow: 0 1px 2px rgb(23 61 50 / 0.04); }
+.profile-hero { min-width: 0; border: 1px solid #DCE6DE; border-radius: 1rem; background: #FFFFFF; box-shadow: 0 2px 4px rgb(18 48 34 / 4%); }
 .profile-hero-body { display: grid; gap: 1rem; padding: 1.25rem; }
 /* Flex keeps the inline avatar off a text line (no gap under it); the photo
    fills the whole circle and only a 1 px ring outside it marks the edge. */
@@ -123,7 +123,7 @@ function remove() {
 .profile-hero-email { display: inline-flex; min-width: 0; align-items: center; gap: 0.375rem; font-size: 0.9375rem; line-height: 1.5rem; color: #4F5B53; overflow-wrap: anywhere; }
 .profile-hero-role { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; background: #EAF0E9; padding: 0.1875rem 0.75rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.25rem; color: #285C48; }
 .profile-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; }
-.profile-hero-danger { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid #E8C9C4; border-radius: 0.75rem; background: #FFFFFF; padding: 0.625rem 1rem; font-size: 1rem; font-weight: 500; color: #9D302B; }
+.profile-hero-danger { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid #E8C9C4; border-radius: 0.625rem; background: #FFFFFF; padding: 0.625rem 1rem; font-size: 1rem; font-weight: 500; color: #9D302B; }
 .profile-hero-danger:hover:not(:disabled) { background: #FBEFEB; }
 .profile-hero-danger.is-solid { border-color: #9D302B; background: #9D302B; color: #FFFFFF; }
 .profile-hero-danger.is-solid:hover:not(:disabled) { background: #85251F; }

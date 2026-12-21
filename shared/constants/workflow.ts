@@ -60,19 +60,27 @@ export const QUEUE_SCOPE_LABELS: Record<QueueScope, string> = {
   ...REPORT_STATUS_LABELS,
 }
 
-export const ANALYTICS_RANGES = [7, 30, 90, 365] as const
+export const ANALYTICS_DAY_RANGES = [7, 30, 90, 365] as const
+export const ANALYTICS_RANGES = [...ANALYTICS_DAY_RANGES, 'all'] as const
 export type AnalyticsRange = (typeof ANALYTICS_RANGES)[number]
 export const ANALYTICS_RANGE_LABELS: Record<AnalyticsRange, string> = {
   7: '7 hari terakhir',
   30: '30 hari terakhir',
   90: '90 hari terakhir',
   365: '12 bulan terakhir',
+  all: 'Semua waktu',
 }
-export const ANALYTICS_DATASETS = ['real', 'simulation'] as const
+export const ANALYTICS_DATASETS = ['real', 'simulation', 'all'] as const
 export type AnalyticsDataset = (typeof ANALYTICS_DATASETS)[number]
 export const ANALYTICS_DATASET_LABELS: Record<AnalyticsDataset, string> = {
   real: 'Laporan nyata',
   simulation: 'Data simulasi',
+  all: 'Semua data',
+}
+
+export const ANALYTICS_TOTAL_SOURCE_LABELS: Record<AnalyticsDataset, string> = {
+  ...ANALYTICS_DATASET_LABELS,
+  all: 'Laporan nyata dan simulasi',
 }
 
 /** Workflow order for the status distribution (the enum order is not the reading order). */

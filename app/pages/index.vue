@@ -52,6 +52,7 @@ onBeforeUnmount(() => previewObserver?.disconnect())
             <p class="mt-5 max-w-[33rem] text-sm leading-6 text-white/90">Foto dan lokasi rinci tetap privat. Setiap laporan ditinjau petugas.</p>
           </div>
         </div>
+        <LandingHeroWave />
       </div>
     </section>
     <section class="platform-activity" aria-labelledby="platform-statistics"><div data-scroll-reveal class="page-container max-w-7xl activity-layout">
@@ -80,6 +81,7 @@ onBeforeUnmount(() => previewObserver?.disconnect())
         </div>
       </div>
     </section>
+    <LandingClosingInvitation />
   </div>
 </template>
 
@@ -87,7 +89,7 @@ onBeforeUnmount(() => previewObserver?.disconnect())
 .landing-hero-shade { background: rgb(6 29 21 / 66%); }
 .landing-hero-content { max-width: 80rem; min-height: 100svh; padding-top: 9rem; padding-bottom: 7rem; }
 .hero-title { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1.08; }
-.platform-activity { border-top: 1px solid #315749; background: #12372B; color: white; padding-block: 2rem; }
+.platform-activity { background: #12372B; color: white; padding-block: 2rem; }
 .activity-layout { display: grid; gap: 1.5rem; }
 .activity-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
 .activity-metric { display: flex; min-width: 0; flex-direction: column; padding-left: 1rem; border-left: 1px solid #557364; }

@@ -27,10 +27,7 @@ const steps = [
           <p class="eyebrow">Alur RimbaGuard</p>
           <h2 id="how-it-works" class="workflow-title">Dari ponsel Anda,<br> untuk hutan kita.</h2>
           <p class="workflow-description">Mulai dengan foto dan cerita singkat. Asisten AI membantu menyiapkan draf; petugas meninjau laporan yang Anda kirim.</p>
-          <div class="workflow-invitation">
-            <NuxtLink to="/report" class="button-primary min-h-13 rounded-full font-semibold">Mulai buat laporan <span aria-hidden="true">↗</span></NuxtLink>
-            <p class="workflow-privacy"><LandingWorkflowIcon name="lock" class="size-4 shrink-0 text-forest-700" /><span>Foto dan lokasi rinci Anda disimpan privat.</span></p>
-          </div>
+          <p class="workflow-privacy"><LandingWorkflowIcon name="lock" class="size-4 shrink-0 text-forest-700" /><span>Foto dan lokasi rinci Anda disimpan privat.</span></p>
         </div>
 
         <ol class="workflow-steps" aria-label="Tahapan pelaporan RimbaGuard">
@@ -52,8 +49,7 @@ const steps = [
 .workflow-layout { display: grid; gap: 2.5rem; align-items: start; }
 .workflow-title { margin-top: 1rem; font-size: clamp(2rem, 3.2vw, 2.75rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; color: #173D32; }
 .workflow-description { max-width: 28rem; margin-top: 1.25rem; color: rgb(36 43 40 / 80%); font-size: 1rem; line-height: 1.75rem; }
-.workflow-invitation { margin-top: 1.75rem; }
-.workflow-privacy { display: flex; align-items: start; gap: 0.5rem; max-width: 28rem; margin-top: 1rem; color: rgb(36 43 40 / 75%); font-size: 0.875rem; line-height: 1.5rem; }
+.workflow-privacy { display: flex; align-items: start; gap: 0.5rem; max-width: 28rem; margin-top: 1.5rem; color: rgb(36 43 40 / 75%); font-size: 0.875rem; line-height: 1.5rem; }
 .workflow-privacy > svg { margin-top: 0.25rem; }
 .workflow-steps { min-width: 0; border-top: 1px solid #DCE3D8; }
 .workflow-step { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 1rem; border-bottom: 1px solid #DCE3D8; padding-block: 1.5rem; }

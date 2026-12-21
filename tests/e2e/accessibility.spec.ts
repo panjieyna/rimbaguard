@@ -10,7 +10,12 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const WIDTHS = [375, 768, 1280, 1440]
 const citizenConfigured = Boolean(process.env.E2E_EMAIL && process.env.E2E_PASSWORD && process.env.RIMBAGUARD_TEST_USER_ID)
 const officerConfigured = Boolean(process.env.E2E_ADMIN_EMAIL && process.env.E2E_ADMIN_PASSWORD)
-test.use({ trace: 'off', screenshot: 'off' })
+// Scan content at rest. With motion allowed, scroll reveals arm while the scan
+// runs and fade below-the-fold text out over 480 ms; a scan that lands mid-fade
+// measures half-transparent text and fails contrast at random. Reduced motion
+// keeps every reveal at full opacity. Motion itself is covered by
+// scroll-reveal.spec.ts and hero-motion.spec.ts.
+test.use({ trace: 'off', screenshot: 'off', reducedMotion: 'reduce' })
 
 async function login(page: Page, email: string, password: string) {
   await page.goto('/login')
@@ -73,6 +78,10 @@ test('public pages meet automated WCAG 2.2 AA checks and fit every width', async
     ...await audit(page, '/about', async p => { await expect(p.locator('h1')).toBeVisible({ timeout: 30_000 }) }),
     ...await audit(page, '/login', settled('Masuk ke RimbaGuard.')),
     ...await audit(page, '/register', async p => { await expect(p.locator('h1')).toBeVisible({ timeout: 30_000 }) }),
+    ...await audit(page, '/forgot-password', settled('Lupa kata sandi?')),
+    ...await audit(page, '/reset-password', settled('Perlu tautan baru')),
+    // Same page with the form: opening a reset link only stores its token.
+    ...await audit(page, '/auth/callback?token_hash=accessibility-test&type=recovery', async p => { await expect(p.getByLabel('Kata sandi baru', { exact: true })).toBeVisible({ timeout: 30_000 }) }),
   ]
   expect(problems).toEqual([])
 })

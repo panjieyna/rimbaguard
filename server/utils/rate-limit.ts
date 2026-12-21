@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
-import { setHeader, type H3Event } from 'h3'
+import { getHeader, getRequestIP, setHeader, type H3Event } from 'h3'
 import { z } from 'zod'
+import { resolveClientAddress } from './client-address'
 import { getServiceDatabase } from './supabase'
 import { apiError, databaseUnavailable } from './response'
 
@@ -17,4 +18,16 @@ export async function enforceRateLimit(event: H3Event, scope: string, subject: s
     setHeader(event, 'retry-after', result.data.retry_after_seconds)
     throw apiError(429, 'RATE_LIMITED', 'Terlalu banyak permintaan. Tunggu sebentar sebelum mencoba lagi.')
   }
+}
+
+/** How many visitors' worth of attempts the whole site may make through the proxy. */
+const SITE_WIDE_FACTOR = 10
+
+/** Limits attempts per visitor address, for requests made before anyone has signed in. */
+export async function enforceAddressRateLimit(event: H3Event, scope: string, limit: number, windowSeconds: number) {
+  const { address, proxied } = resolveClientAddress(getRequestIP(event, { xForwardedFor: false }), getHeader(event, 'x-forwarded-for'))
+  if (address) await enforceRateLimit(event, `${scope}:ip`, address, limit, windowSeconds)
+  // A ceiling for the whole site, in case the proxy withholds visitor addresses
+  // or passes on invented ones.
+  if (proxied) await enforceRateLimit(event, `${scope}:site`, 'all', limit * SITE_WIDE_FACTOR, windowSeconds)
 }

@@ -50,7 +50,11 @@ for (const width of [375, 1440]) {
     await expect(page.getByText(/Ilustrasi AI|Ilustrasi hutan tropis|Data simulasi tidak dihitung/i)).toHaveCount(0)
     await expect(workflow.getByText('Foto dan lokasi rinci Anda disimpan privat.')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-    await workflow.getByRole('link', { name: 'Mulai buat laporan', exact: true }).click()
+    // The reporting action lives once at the top (hero) and once at the end
+    // (closing invitation), not repeated inside the workflow explanation.
+    await expect(workflow.getByRole('link')).toHaveCount(0)
+    const invitation = page.getByRole('region', { name: 'Melihat sesuatu yang janggal di hutan?' })
+    await invitation.getByRole('link', { name: 'Laporkan pengamatan', exact: true }).click()
     await expect(page).toHaveURL(/\/login\?next=/)
   })
 }
@@ -60,9 +64,12 @@ test('workflow respects reduced motion without hiding its content', async ({ pag
   await page.goto('/')
   const workflow = page.getByRole('region', { name: /Dari ponsel Anda/ })
   await workflow.scrollIntoViewIfNeeded()
-  await expect(workflow.getByRole('link', { name: 'Mulai buat laporan', exact: true })).toBeVisible()
   await expect(workflow.getByRole('heading', { level: 2 })).toBeVisible()
   await expect(workflow.getByRole('list', { name: 'Tahapan pelaporan RimbaGuard' })).toBeVisible()
+  const invitation = page.getByRole('region', { name: 'Melihat sesuatu yang janggal di hutan?' })
+  await invitation.scrollIntoViewIfNeeded()
+  await expect(invitation.getByRole('link', { name: 'Laporkan pengamatan', exact: true })).toBeVisible()
+  await expect(invitation.getByRole('link', { name: 'Pelajari cara kerjanya', exact: true })).toHaveAttribute('href', '/about')
 })
 
 test('keyboard can skip navigation', async ({ page }) => {

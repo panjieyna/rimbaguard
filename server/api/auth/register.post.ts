@@ -1,9 +1,9 @@
-import { defineEventHandler, getRequestIP } from 'h3'
+import { defineEventHandler } from 'h3'
 import { registerSchema } from '../../../shared/schemas/auth'
 import { getSessionUserFromClient } from '../../utils/auth'
 import { isExistingRegistration, safeAuthFailure } from '../../utils/auth-errors'
 import { getServerEnvironment } from '../../utils/config'
-import { enforceRateLimit } from '../../utils/rate-limit'
+import { enforceAddressRateLimit, enforceRateLimit } from '../../utils/rate-limit'
 import { apiError } from '../../utils/response'
 import { getUserDatabase } from '../../utils/supabase'
 import { validatedBody } from '../../utils/validation'
@@ -11,8 +11,7 @@ import { validatedBody } from '../../utils/validation'
 export default defineEventHandler(async (event) => {
   const input = await validatedBody(event, registerSchema)
   const client = getUserDatabase(event)
-  const address = getRequestIP(event, { xForwardedFor: false }) || 'unknown'
-  await enforceRateLimit(event, 'auth:register:ip', address, 6, 3_600)
+  await enforceAddressRateLimit(event, 'auth:register', 20, 3_600)
   await enforceRateLimit(event, 'auth:register:email', input.email, 3, 3_600)
   const environment = getServerEnvironment()
   const { data, error } = await client.auth.signUp({

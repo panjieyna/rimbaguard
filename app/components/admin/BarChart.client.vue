@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip, type ChartConfiguration, type Plugin } from 'chart.js'
+import ChartDataDrawer from './ChartDataDrawer.vue'
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip)
 
@@ -19,9 +20,9 @@ const props = withDefaults(defineProps<{
   horizontal?: boolean
   /** Label each bar tip; used for short ranked lists, not dense time series. */
   tipLabels?: boolean
-  /** Larger chart text for the analytics trend, without changing dashboard charts. */
+  /** Larger chart text for the analytics trend. */
   readable?: boolean
-  /** Readable mode: the name of the category axis and table column, e.g. "Tanggal". */
+  /** The name of the category axis and table column, e.g. "Tanggal". */
   categoryTitle?: string
   heightClass?: string
 }>(), { unit: 'laporan', horizontal: false, tipLabels: false, readable: false, categoryTitle: 'Tanggal / periode', heightClass: 'h-64' })
@@ -199,25 +200,18 @@ onBeforeUnmount(() => { chart?.destroy(); chart = undefined })
 </script>
 
 <template>
-  <figure class="min-w-0" :class="{ 'admin-readable-chart': readable }">
-    <div class="relative w-full" :class="heightClass">
+  <figure class="min-w-0">
+    <div class="chart-frame relative w-full" :class="heightClass">
       <canvas ref="canvas" role="img" :aria-label="summary" />
     </div>
-    <details class="mt-4 border-t border-line pt-2 text-sm">
-      <summary class="min-h-12 cursor-pointer content-center font-medium text-forest-700">Lihat data sebagai tabel</summary>
-      <table class="mt-2 w-full text-left leading-6">
+    <ChartDataDrawer :title="title">
+      <table>
         <caption class="sr-only">{{ title }}</caption>
-        <thead class="border-b border-line bg-[#F4F6F2] text-sm text-charcoal/75"><tr><th scope="col" class="px-3 py-3 font-medium">{{ readable && !horizontal ? categoryTitle : 'Kelompok' }}</th><th scope="col" class="px-3 py-3 text-right font-medium">{{ readable ? `Jumlah ${unit}` : 'Jumlah' }}</th></tr></thead>
-        <tbody class="divide-y divide-line tabular-nums">
-          <tr v-for="(label, index) in labels" :key="label"><th scope="row" class="px-3 py-3 font-normal">{{ label }}</th><td class="px-3 py-3 text-right">{{ formatter.format(values[index] ?? 0) }}</td></tr>
+        <thead><tr><th scope="col">{{ horizontal ? 'Kelompok' : categoryTitle }}</th><th scope="col">{{ readable ? `Jumlah ${unit}` : 'Jumlah' }}</th></tr></thead>
+        <tbody>
+          <tr v-for="(label, index) in labels" :key="label"><th scope="row">{{ label }}</th><td>{{ formatter.format(values[index] ?? 0) }}</td></tr>
         </tbody>
       </table>
-    </details>
+    </ChartDataDrawer>
   </figure>
 </template>
-
-<style scoped>
-.admin-readable-chart details,
-.admin-readable-chart table,
-.admin-readable-chart thead { font-size: 1rem; line-height: 1.625rem; }
-</style>
