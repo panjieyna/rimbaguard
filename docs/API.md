@@ -39,9 +39,11 @@ Setiap laporan memiliki `revision`. Aksi petugas mengirim `expectedRevision`. Bi
 
 ## Endpoint warga dan autentikasi
 
+Batas per IP memakai alamat pengunjung, bukan alamat nginx: `X-Forwarded-For` hanya dibaca bila koneksi datang dari proxy di jaringan internal, dan yang dipakai adalah alamat yang ditambahkan proxy itu. Di belakang proxy berlaku pula batas seluruh situs sebesar 10 kali batas per IP.
+
 | Metode | Endpoint | Fungsi |
 |---|---|---|
-| POST | `/api/auth/register` | Registrasi. Tanpa konfirmasi email, pengguna langsung masuk (`requiresEmailConfirmation:false`). Bila konfirmasi aktif atau email sudah terdaftar, jawabannya sama: `requiresEmailConfirmation:true`, `user:null` |
+| POST | `/api/auth/register` | Registrasi. Tanpa konfirmasi email, pengguna langsung masuk (`requiresEmailConfirmation:false`). Bila konfirmasi aktif atau email sudah terdaftar, jawabannya sama: `requiresEmailConfirmation:true`, `user:null`. Dibatasi 20 per IP dan 3 per email per jam |
 | POST | `/api/auth/login` | Login; sesi di cookie HttpOnly. Dibatasi 30 percobaan per IP dan 10 per email per 15 menit |
 | POST | `/api/auth/logout` | `{ "scope": "local" }` (perangkat ini) atau `{ "scope": "global" }` (semua perangkat) |
 | POST | `/api/auth/forgot-password` | `{ "email" }`. Selalu menjawab `{ "accepted": true }`, terdaftar atau tidak, tanpa menunggu pengiriman email; kegagalan pengiriman hanya dicatat di log server tanpa alamatnya. Dibatasi 20 per IP dan 3 per email per jam |
