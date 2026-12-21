@@ -78,7 +78,7 @@ Batas per IP memakai alamat pengunjung, bukan alamat nginx: `X-Forwarded-For` ha
 | PATCH | `/api/admin/reports/:id/category` | Koreksi kategori oleh petugas |
 | POST | `/api/admin/reports/:id/notes` | Catatan internal |
 | GET | `/api/admin/map?category=&priority=&status=&from=&to=&dataset=&page=` | Peta petugas (koordinat persis) |
-| GET | `/api/admin/analytics?days=7\|30\|90\|365&dataset=real\|simulation` | Analitik |
+| GET | `/api/admin/analytics?days=7\|30\|90\|365\|all&dataset=real\|simulation\|all` | Analitik |
 | GET | `/api/admin/settings` | Akun, keadaan layanan tanpa kunci, versi aturan skor |
 
 ### Foto pada antrean petugas
@@ -130,7 +130,7 @@ POST /api/admin/reports/:id/notes
 
 ## Definisi statistik
 
-Angka berasal dari fungsi database `admin_analytics` dan dihitung saat diminta. Laporan nyata dan data simulasi tidak pernah digabung. Pilih salah satunya dengan `dataset`.
+Statistik dihitung saat diminta. Parameter `dataset=all` menggabungkan laporan nyata dan data simulasi di ruang petugas. Parameter `days=all` mencakup riwayat sejak laporan pertama untuk sumber terpilih. Pilihan bawaan tetap 30 hari dan laporan nyata.
 
 | Field | Arti |
 |---|---|
@@ -142,7 +142,8 @@ Angka berasal dari fungsi database `admin_analytics` dan dihitung saat diminta. 
 | `summary.verified` | Laporan yang pernah diverifikasi: `verified` + `in_progress` + `resolved`. |
 | `summary.inProgress`, `summary.resolved`, `summary.rejected` | Laporan dengan status tersebut saat ini. |
 | `rangeTotal` | Laporan yang **dikirim** dalam rentang tanggal (WIB). |
-| `daily` | Jumlah laporan yang dikirim per hari kalender WIB. Setiap hari dalam rentang selalu ada, dan nol berarti tidak ada laporan. |
+| `daily` | Jumlah laporan per hari kalender WIB untuk rentang terbatas. Hari tanpa laporan bernilai nol. Array kosong untuk `days=all`. |
+| `monthly` | Jumlah laporan per bulan kalender WIB untuk `days=all`. Setiap tanggal adalah awal bulan. Bulan tanpa laporan dalam rentang bernilai nol. |
 | `statusCounts` | Status **saat ini** dari laporan yang dikirim dalam rentang. |
 | `categoryCounts` | Kategori yang dinilai (koreksi petugas, lalu AI yang tervalidasi, lalu pelapor) dari laporan yang dikirim dalam rentang. |
 

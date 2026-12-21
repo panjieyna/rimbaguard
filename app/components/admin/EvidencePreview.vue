@@ -58,12 +58,12 @@ onBeforeUnmount(() => { dialog.value?.close() })
   <div class="evidence-preview">
     <button v-if="thumbnailState !== 'error'" ref="trigger" type="button" class="evidence-trigger group relative block overflow-hidden rounded-xl border border-line bg-[#EEF2EB] text-forest-900 disabled:cursor-default" :disabled="!ready || thumbnailState !== 'ready'" :aria-busy="thumbnailState === 'loading'" :aria-label="thumbnailState === 'loading' ? `Memuat foto… ${reportCode}` : `Lihat foto laporan ${reportCode}`" aria-haspopup="dialog" :aria-controls="`${id}-photo`" @click="open">
       <img ref="thumbnail" :key="thumbnailUrl" :src="thumbnailUrl" alt="" width="320" height="240" loading="lazy" decoding="async" class="h-full w-full object-cover" :class="thumbnailState === 'ready' ? 'opacity-100' : 'opacity-0'" @load="thumbnailState = 'ready'" @error="thumbnailState = 'error'">
-      <span v-if="thumbnailState === 'loading'" class="absolute inset-0 flex items-center justify-center px-2 text-xs leading-5 text-charcoal/65">Memuat foto…</span>
-      <span v-else class="evidence-trigger-label flex items-center justify-center gap-1.5 px-2 py-1 text-xs leading-5 font-medium text-white"><AdminIcon name="eye" class="size-3.5" />Lihat foto</span>
+      <span v-if="thumbnailState === 'loading'" class="absolute inset-0 grid place-items-center text-forest-700"><AdminIcon name="camera" class="size-5" /></span>
+      <span v-else class="evidence-trigger-label" aria-hidden="true"><AdminIcon name="eye" class="size-3.5" /></span>
     </button>
-    <div v-else class="flex min-h-24 flex-col items-center justify-center rounded-xl border border-line bg-[#F4F6F2] px-2 py-2 text-center" role="status">
-      <p class="text-xs leading-5 text-charcoal/70">Foto belum dapat dimuat.</p>
-      <button type="button" class="min-h-11 text-xs font-medium text-forest-700 underline underline-offset-4" :aria-label="`Coba kembali memuat foto laporan ${reportCode}`" @click="retryThumbnail">Coba kembali</button>
+    <div v-else class="evidence-error" role="status">
+      <span class="sr-only">Foto belum dapat dimuat.</span>
+      <button type="button" class="grid min-h-11 w-full place-items-center rounded-lg text-forest-700 hover:bg-sage-100" :aria-label="`Coba kembali memuat foto laporan ${reportCode}`" @click="retryThumbnail"><AdminIcon name="refresh" class="size-5" /></button>
     </div>
 
     <dialog :id="`${id}-photo`" ref="dialog" class="evidence-dialog m-auto max-h-[90dvh] w-[calc(100vw-2rem)] max-w-5xl overflow-y-auto rounded-2xl border border-line bg-white p-0 text-charcoal" :aria-labelledby="`${id}-title`" @click="closeBackdrop" @close="afterClose">
@@ -82,17 +82,17 @@ onBeforeUnmount(() => { dialog.value?.close() })
 </template>
 
 <style scoped>
-.evidence-preview { width: 7rem; flex-shrink: 0; }
-.evidence-trigger { width: 100%; aspect-ratio: 4 / 3; }
+.evidence-preview { width: var(--evidence-width, 7rem); flex-shrink: 0; }
+.evidence-trigger, .evidence-error { width: 100%; min-height: 2.75rem; aspect-ratio: 1; }
 .evidence-trigger > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.evidence-trigger-label { position: absolute; inset: auto 0 0; background: rgb(23 61 50 / 88%); }
-.evidence-trigger:hover .evidence-trigger-label { background: #173D32; }
+.evidence-trigger-label { position: absolute; inset: auto 0.2rem 0.2rem auto; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 0.375rem; background: #173d32; color: #fff; }
+.evidence-trigger:hover .evidence-trigger-label { background: #285c48; }
+.evidence-error { display: grid; place-items: stretch; border: 1px dashed #bdcec2; border-radius: 0.75rem; background: #f5f8f5; }
 .evidence-dialog { position: fixed; inset: 0; margin: auto; width: min(64rem, calc(100vw - 2rem)); max-height: 90dvh; height: fit-content; }
 .evidence-full-stage { display: flex; position: relative; align-items: center; justify-content: center; height: 65dvh; min-height: 12rem; padding: 0.75rem; }
 .evidence-full-image { width: 100%; height: 100%; object-fit: contain; }
 .evidence-dialog::backdrop { background: rgb(10 25 18 / 72%); }
 @media (min-width: 40rem) {
-  .evidence-preview { width: 8rem; }
   .evidence-full-stage { padding: 1.25rem; }
 }
 </style>

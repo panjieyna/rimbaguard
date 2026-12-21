@@ -16,16 +16,15 @@ onMounted(() => { ready.value = true })
 </script>
 
 <template>
-  <div class="max-w-6xl">
-    <NuxtLink to="/admin/reports" class="text-link inline-flex min-h-11 items-center text-sm">← Kembali ke antrean</NuxtLink>
-    <p v-if="status === 'pending' && !data" role="status" class="mt-6 body-copy">Memuat laporan…</p>
-    <div v-else-if="error" role="alert" class="notice mt-6"><h1 class="text-xl font-semibold">Laporan belum dapat dimuat.</h1><p class="mt-2">{{ error.statusCode === 404 ? 'Laporan tidak ditemukan.' : 'Periksa koneksi atau sesi Anda.' }}</p><button type="button" class="text-link mt-3 min-h-11" :disabled="!ready" @click="refresh()">Coba kembali</button></div>
+  <div class="admin-page">
+    <NuxtLink to="/admin/reports" class="flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-forest-700 hover:underline"><AdminIcon name="chevron-down" class="size-4 rotate-90" />Kembali ke antrean</NuxtLink>
+    <p v-if="status === 'pending' && !data" role="status" class="notice">Memuat laporan…</p>
+    <div v-else-if="error" role="alert" class="notice"><h1 class="text-xl font-semibold">Laporan belum dapat dimuat.</h1><p class="mt-2">{{ error.statusCode === 404 ? 'Laporan tidak ditemukan.' : 'Periksa koneksi atau sesi Anda.' }}</p><button type="button" class="text-link mt-3 min-h-11" :disabled="!ready" @click="refresh()">Coba kembali</button></div>
     <template v-else-if="data && data.review">
-      <p v-if="data.report.isSimulation" class="notice mt-5 font-medium">Data simulasi untuk pengujian. Dikecualikan dari statistik nyata dan tidak dapat dipublikasikan.</p>
-      <header class="mt-6 border-b border-line pb-7">
+      <header class="admin-page-header detail-header">
         <div class="flex flex-wrap items-center gap-3 text-sm"><span class="font-mono text-charcoal/75">{{ data.report.reportCode }}</span><ReportsReportStatus :status="data.report.status" /><span v-if="data.report.isPublic" class="rounded bg-sage-100 px-2 py-0.5 text-xs font-medium text-forest-900">Dipublikasikan</span></div>
-        <h1 class="mt-3 max-w-4xl text-3xl font-semibold leading-tight tracking-tight text-forest-900">{{ data.report.title }}</h1>
-        <dl class="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+        <h1 class="admin-page-title mt-2 max-w-5xl">{{ data.report.title }}</h1>
+        <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
           <div><dt class="inline text-charcoal/75">Kategori pelapor: </dt><dd class="inline">{{ THREAT_CATEGORY_LABELS[data.report.category] }}</dd></div>
           <div v-if="data.review.officerCategory"><dt class="inline text-charcoal/75">Koreksi petugas: </dt><dd class="inline">{{ THREAT_CATEGORY_LABELS[data.review.officerCategory] }}</dd></div>
           <div><dt class="inline text-charcoal/75">Waktu kejadian: </dt><dd class="inline">{{ formatReportDate(data.report.incidentTime) }}</dd></div>
@@ -33,19 +32,66 @@ onMounted(() => { ready.value = true })
           <div><dt class="inline text-charcoal/75">Revisi: </dt><dd class="inline">{{ data.report.revision }}</dd></div>
         </dl>
       </header>
+      <p v-if="data.report.isSimulation" class="notice flex items-center gap-2.5 font-medium"><AdminIcon name="database" class="size-4 shrink-0" /><span>Data simulasi untuk pengujian. Dikecualikan dari statistik nyata dan tidak dapat dipublikasikan.</span></p>
 
-      <div class="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div class="min-w-0 space-y-9">
-          <section aria-labelledby="evidence-title"><h2 id="evidence-title" class="text-xl font-semibold text-forest-900">Bukti dan deskripsi</h2><img v-show="!evidenceError" :src="data.evidenceUrl" alt="Foto bukti yang dilampirkan pelapor" class="mt-5 max-h-[520px] w-full rounded-lg border border-line bg-sage-100 object-contain" @error="evidenceError = true" @load="evidenceError = false"><div v-if="evidenceError" class="notice mt-5" role="status">Foto belum dapat dimuat. <button type="button" class="text-link" @click="evidenceError = false; refresh()">Coba kembali</button></div><p class="mt-5 whitespace-pre-wrap break-words body-copy">{{ data.report.description }}</p></section>
-          <section class="border-t border-line pt-7" aria-labelledby="location-title"><h2 id="location-title" class="text-xl font-semibold text-forest-900">Lokasi kejadian</h2><p class="mt-3 body-copy">{{ data.report.locationName || 'Lokasi tanpa nama' }}</p><p class="mt-2 font-mono text-sm">{{ data.report.latitude }}, {{ data.report.longitude }}</p><ClientOnly><MapLocationMap :model-value="{ latitude: data.report.latitude, longitude: data.report.longitude }" class="mt-5" /><template #fallback><p class="notice mt-5">Memuat peta lokasi…</p></template></ClientOnly><p class="form-hint">Titik dari pelapor; belum tentu lokasi kejadian yang telah dipastikan. <NuxtLink :to="{ path: '/admin/map', query: { report: data.report.id, dataset: data.report.isSimulation ? 'simulation' : 'real' } }" class="text-link">Lihat di peta prioritas</NuxtLink></p></section>
-          <ReportsAnalysisPanel :report="data.report" :analyses="data.analyses" :can-analyze="data.canAnalyze" :can-force-analysis="data.canForceAnalysis" :refresh-report="refresh" />
-          <ReportsPriorityPanel v-if="data.priorityStatus" :priorities="data.priorities" :status="data.priorityStatus" />
-        </div>
-        <aside class="min-w-0 space-y-8" aria-label="Tindakan petugas dan riwayat">
-          <AdminReviewActions :report="data.report" :review="data.review" :refresh-report="refresh" />
-          <section aria-labelledby="audit-title"><h2 id="audit-title" class="text-lg font-semibold text-forest-900">Riwayat dan audit</h2><p class="form-hint">Setiap tindakan penting tercatat beserta pelaku, status, catatan, dan waktunya.</p><ReportsTimeline :updates="data.updates" officer-view /></section>
-        </aside>
-      </div>
+      <AdminReviewActions :report="data.report" :review="data.review" :refresh-report="refresh">
+        <template #evidence>
+          <section id="bukti-laporan" class="admin-panel detail-panel" aria-labelledby="evidence-title" tabindex="-1">
+            <div class="flex flex-wrap items-center justify-between gap-x-4">
+              <h2 id="evidence-title" class="admin-section-title">Bukti dan deskripsi</h2>
+              <a v-if="data.review.allowedTransitions.length" href="#verifikasi-laporan" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest-700 hover:underline">Ke tindakan verifikasi<AdminIcon name="arrow-right" class="size-4" /></a>
+            </div>
+            <img v-show="!evidenceError" :src="data.evidenceUrl" alt="Foto bukti yang dilampirkan pelapor" class="detail-photo" @error="evidenceError = true" @load="evidenceError = false">
+            <div v-if="evidenceError" class="notice mt-5" role="status">Foto belum dapat dimuat. <button type="button" class="text-link" @click="evidenceError = false; refresh()">Coba kembali</button></div>
+            <p class="mt-5 max-w-3xl whitespace-pre-wrap break-words body-copy">{{ data.report.description }}</p>
+          </section>
+          <div class="detail-location-analysis">
+            <section class="admin-panel detail-panel detail-location" aria-labelledby="location-title">
+              <h2 id="location-title" class="admin-section-title">Lokasi kejadian</h2>
+              <p class="mt-2 body-copy">{{ data.report.locationName || 'Lokasi tanpa nama' }}</p>
+              <p class="mt-1 break-words font-mono text-sm">{{ data.report.latitude }}, {{ data.report.longitude }}</p>
+              <p class="form-hint">Titik yang ditandai pelapor bisa berbeda dari lokasi kejadian.</p>
+              <ClientOnly>
+                <MapLocationMap class="location-map" :model-value="{ latitude: data.report.latitude, longitude: data.report.longitude }" />
+                <template #fallback><p class="location-map-placeholder admin-muted" role="status">Memuat peta lokasi…</p></template>
+              </ClientOnly>
+              <NuxtLink :to="{ path: '/admin/map', query: { report: data.report.id, dataset: data.report.isSimulation ? 'simulation' : 'real' } }" class="location-map-link">
+                Lihat di peta prioritas<AdminIcon name="arrow-right" class="size-4" />
+              </NuxtLink>
+            </section>
+            <ReportsAnalysisPanel class="admin-panel detail-panel" :report="data.report" :analyses="data.analyses" :can-analyze="data.canAnalyze" :can-force-analysis="data.canForceAnalysis" :refresh-report="refresh" compact />
+          </div>
+          <ReportsPriorityPanel v-if="data.priorityStatus" class="admin-panel detail-panel" :priorities="data.priorities" :status="data.priorityStatus" />
+        </template>
+        <template #audit>
+          <section class="admin-panel detail-panel" aria-labelledby="audit-title"><h2 id="audit-title" class="admin-section-title">Riwayat dan audit</h2><p class="form-hint">Setiap tindakan penting tercatat beserta pelaku, status, catatan, dan waktunya.</p><ReportsTimeline :updates="data.updates" officer-view /></section>
+        </template>
+      </AdminReviewActions>
     </template>
   </div>
 </template>
+
+<style scoped>
+.detail-header { display: block; }
+#bukti-laporan { scroll-margin-top: 5.5rem; }
+.detail-photo { display: block; width: auto; height: auto; max-width: 100%; max-height: min(65dvh, 32.5rem); margin: 0.75rem auto 0; border-radius: 0.625rem; }
+/* The analysis and priority panels are shared with the reporter's page, where they are plain sections. */
+.detail-panel { border: 1px solid var(--admin-line); padding: 1rem var(--admin-panel-x) 1.25rem; }
+/* The page is as wide as the other officer pages; long text keeps a readable line length. */
+.detail-panel :deep(.body-copy) { max-width: 48rem; }
+
+.detail-location-analysis { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--admin-gap); }
+.location-map, .location-map-placeholder { margin-top: 0.75rem; }
+.location-map :deep(.leaflet-container), .location-map-placeholder {
+  aspect-ratio: 4 / 3;
+  height: auto;
+  max-height: min(20rem, 50dvh);
+}
+.location-map-placeholder { display: grid; place-items: center; border-radius: 0.625rem; background: #f2f7f2; }
+.location-map-link { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; color: #285c48; font-size: 0.875rem; font-weight: 600; }
+.location-map-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+@container review (min-width: 50rem) {
+  .detail-location-analysis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>

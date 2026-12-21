@@ -34,6 +34,8 @@ export interface AdminAnalytics {
   statusCounts: { status: ReportStatus; count: number }[]
   categoryCounts: { category: ThreatCategory; count: number }[]
   daily: { date: string; count: number }[]
+  /** Populated for all-time selections, with each date marking the start of a WIB calendar month. */
+  monthly?: { date: string; count: number }[]
   range: { from: string; to: string; days: AnalyticsRange; timezone: 'Asia/Jakarta'; dataset: AnalyticsDataset }
 }
 

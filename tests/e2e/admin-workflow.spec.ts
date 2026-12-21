@@ -90,7 +90,7 @@ test('officers review, respond and audit reports while reporters see only what i
   expect((await page.evaluate(async () => (await fetch('/api/admin/dashboard')).json())).analytics.summary.total).toBe(real.count)
 
   await page.getByRole('link', { name: 'Data simulasi' }).click()
-  await expect(page.getByText('Menampilkan data simulasi untuk pengujian dan demo.', { exact: false })).toBeVisible()
+  await expect(page.locator('.dashboard-total').getByText('Data simulasi', { exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: /Laporan masuk per hari/ })).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('heading', { name: 'Status penanganan', exact: true })).toBeVisible()
 
@@ -101,7 +101,7 @@ test('officers review, respond and audit reports while reporters see only what i
 
   // Report A: manual review, response, resolution, category, note and audit.
   await page.goto(`/admin/reports/${first.id}`)
-  const actions = page.getByRole('complementary', { name: 'Tindakan petugas dan riwayat' })
+  const actions = page.getByRole('region', { name: 'Tinjauan laporan' })
   await expect(actions.getByText('Data simulasi tidak dapat dipublikasikan ke peta publik.')).toBeVisible()
   for (const [action, status] of [['Verifikasi laporan', 'Terverifikasi'], ['Tandai sedang ditindaklanjuti', 'Sedang ditindaklanjuti'], ['Tandai selesai ditangani', 'Selesai ditangani']] as const) {
     await actions.getByRole('button', { name: action, exact: true }).click()
@@ -110,10 +110,12 @@ test('officers review, respond and audit reports while reporters see only what i
     await expect(page.locator('header').getByText(status, { exact: true })).toBeVisible()
   }
   await expect(actions.getByText('Status ini sudah final. Tidak ada perubahan status lanjutan.')).toBeVisible()
+  await actions.locator('summary').filter({ hasText: 'Kategori petugas' }).click()
   await actions.getByLabel('Kategori menurut petugas').selectOption('forest_fire')
   await actions.getByRole('button', { name: 'Simpan kategori' }).click()
   await expect(actions.getByText('Kategori petugas disimpan. Skor prioritas dihitung ulang.')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText('Kebakaran hutan · Koreksi petugas')).toBeVisible()
+  await actions.locator('summary').filter({ hasText: 'Catatan internal' }).click()
   await actions.getByLabel('Catatan untuk sesama petugas').fill(INTERNAL_NOTE)
   await actions.getByRole('button', { name: 'Tambah catatan' }).click()
   await expect(actions.getByText('Catatan internal disimpan.')).toBeVisible({ timeout: 30_000 })

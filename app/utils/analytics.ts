@@ -1,4 +1,5 @@
 import type { ReportStatus } from '#shared/types/domain'
+import type { AnalyticsRange } from '#shared/constants/workflow'
 
 /** Dates arrive as WIB calendar days (YYYY-MM-DD); format them without shifting. */
 const dayFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -12,7 +13,8 @@ export interface TimeBucket { label: string; count: number }
  * Daily bars for short ranges; 7-day buckets for 90 days and calendar months
  * for a year, so the chart never needs hundreds of hairline bars.
  */
-export function timeBuckets(daily: { date: string; count: number }[], days: number): TimeBucket[] {
+export function timeBuckets(daily: { date: string; count: number }[], days: AnalyticsRange): TimeBucket[] {
+  if (days === 'all') return daily.map(month => ({ label: monthFormat.format(utc(month.date)), count: month.count }))
   if (days <= 30) return daily.map(day => ({ label: dayFormat.format(utc(day.date)), count: day.count }))
   if (days <= 90) {
     const buckets: TimeBucket[] = []
@@ -57,9 +59,9 @@ export function formatPercent(part: number, total: number) {
 }
 
 /** Plain-language names for the bucket size that timeBuckets() picks for a range. */
-export function bucketWording(days: number) {
-  if (days <= 30) return { title: 'Laporan masuk per hari', axis: 'Tanggal', unit: 'hari', at: 'pada' }
-  if (days <= 90) return { title: 'Laporan masuk per minggu', axis: 'Minggu', unit: 'minggu', at: 'pada minggu' }
+export function bucketWording(days: AnalyticsRange) {
+  if (days !== 'all' && days <= 30) return { title: 'Laporan masuk per hari', axis: 'Tanggal', unit: 'hari', at: 'pada' }
+  if (days !== 'all' && days <= 90) return { title: 'Laporan masuk per minggu', axis: 'Minggu', unit: 'minggu', at: 'pada minggu' }
   return { title: 'Laporan masuk per bulan', axis: 'Bulan', unit: 'bulan', at: 'pada bulan' }
 }
 

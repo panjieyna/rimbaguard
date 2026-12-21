@@ -180,7 +180,7 @@ test('the officer map shows persisted scores, clusters nearby reports and filter
   await page.keyboard.press('Enter')
   const panel = page.getByRole('complementary', { name: 'Detail dan daftar laporan' })
   await expect(panel.getByRole('link', { name: 'Lihat detail' })).toBeVisible()
-  await expect(panel.getByText('SIMULASI', { exact: true })).toBeVisible()
+  await expect(panel.getByText('Simulasi', { exact: true })).toBeVisible()
   await expect(page).toHaveURL(/report=/)
   // The unverified label follows the selected report's actual workflow status.
   const selected = listed.find((report: { id: string }) => report.id === new URL(page.url()).searchParams.get('report'))

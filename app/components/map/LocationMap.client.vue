@@ -14,6 +14,7 @@ const canvas = ref<HTMLElement>()
 const tileError = ref(false)
 let map: L.Map | undefined
 let selection: L.CircleMarker | undefined
+let resizeObserver: ResizeObserver | undefined
 
 function updateSelection() {
   if (!map) return
@@ -33,9 +34,17 @@ watch(canvas, element => {
     .on('tileerror', () => { tileError.value = true }).addTo(map)
   if (props.selectable) map.on('click', (event: L.LeafletMouseEvent) => emit('update:modelValue', { latitude: Number(event.latlng.lat.toFixed(6)), longitude: Number(event.latlng.lng.toFixed(6)) }))
   updateSelection()
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => map?.invalidateSize({ animate: false, debounceMoveend: true }))
+    resizeObserver.observe(element)
+  }
 }, { flush: 'post' })
 watch(() => props.modelValue, updateSelection, { deep: true })
-onBeforeUnmount(() => { map?.remove(); map = undefined })
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  map?.remove()
+  map = undefined
+})
 </script>
 
 <template>

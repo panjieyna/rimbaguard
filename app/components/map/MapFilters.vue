@@ -37,7 +37,7 @@ function reset() { Object.assign(form, blank()); apply() }
       <div><label :for="`${id}-status`" class="form-label">Status verifikasi</label><select :id="`${id}-status`" v-model="form.status" name="status" class="form-input"><option value="">Semua status</option><option v-for="status in statuses" :key="status" :value="status">{{ REPORT_STATUS_LABELS[status] }}</option></select></div>
       <div><label :for="`${id}-from`" class="form-label">Dari tanggal</label><input :id="`${id}-from`" v-model="form.from" name="from" type="date" class="form-input" :max="form.to || undefined"></div>
       <div><label :for="`${id}-to`" class="form-label">Sampai tanggal</label><input :id="`${id}-to`" v-model="form.to" name="to" type="date" class="form-input" :min="form.from || undefined"></div>
-      <div v-if="showDataset"><label :for="`${id}-dataset`" class="form-label">Data</label><select :id="`${id}-dataset`" v-model="form.dataset" name="dataset" class="form-input"><option v-for="dataset in MAP_DATASETS" :key="dataset" :value="dataset">{{ MAP_DATASET_LABELS[dataset] }}</option></select></div>
+      <div v-if="showDataset"><label :for="`${id}-dataset`" class="form-label">Sumber data</label><select :id="`${id}-dataset`" v-model="form.dataset" name="dataset" class="form-input"><option v-for="dataset in MAP_DATASETS" :key="dataset" :value="dataset">{{ MAP_DATASET_LABELS[dataset] }}</option></select></div>
       <div class="flex gap-2 sm:col-span-2 lg:col-span-1"><button type="submit" class="button-primary flex-1 lg:flex-none">Terapkan</button><button type="button" class="button-secondary flex-1 lg:flex-none" @click="reset">Atur ulang</button></div>
     </div>
     <p class="form-hint lg:mt-3">Tanggal mengikuti waktu kejadian dalam WIB.</p>

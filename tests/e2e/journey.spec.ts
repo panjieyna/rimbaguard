@@ -62,7 +62,7 @@ test('a report travels from the citizen through AI analysis to an officer resolu
   // 2. An officer reviews, responds and resolves it.
   await login(page, process.env.E2E_ADMIN_EMAIL!, process.env.E2E_ADMIN_PASSWORD!, /\/admin\/dashboard$/)
   await page.goto(`/admin/reports/${reportId}`)
-  const actions = page.getByRole('complementary', { name: 'Tindakan petugas dan riwayat' })
+  const actions = page.getByRole('region', { name: 'Tinjauan laporan' })
   for (const [action, note] of [['Verifikasi laporan', ''], ['Tandai sedang ditindaklanjuti', ''], ['Tandai selesai ditangani', OFFICER_NOTE]] as const) {
     await actions.getByRole('button', { name: action, exact: true }).click()
     if (note) await actions.getByLabel('Catatan petugas (opsional)').fill(note)

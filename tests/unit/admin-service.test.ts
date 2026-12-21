@@ -101,6 +101,50 @@ describe('officer reads', () => {
     await expect(getAnalytics(officer, { days: 30, dataset: 'real' })).rejects.toMatchObject({ statusCode: 503 })
   })
 
+  it('combines both datasets for a bounded range without changing the selected days', async () => {
+    const simulation = {
+      ...analytics,
+      summary: { ...analytics.summary, total: 5 },
+      rangeTotal: 4,
+      daily: [{ date: '2026-11-15', count: 4 }],
+      range: { ...analytics.range, dataset: 'simulation' },
+    }
+    mocks.rpc.mockResolvedValueOnce({ data: analytics, error: null }).mockResolvedValueOnce({ data: simulation, error: null })
+    await expect(getAnalytics(officer, { days: 30, dataset: 'all' })).resolves.toMatchObject({
+      summary: { total: 8 },
+      rangeTotal: 6,
+      daily: [{ date: '2026-11-15', count: 6 }],
+      range: { dataset: 'all', days: 30 },
+    })
+    expect(mocks.rpc).toHaveBeenNthCalledWith(2, 'admin_analytics', { p_actor_id: officer.id, p_dataset: 'simulation', p_days: 30 })
+  })
+
+  it('counts all pages in the history and buckets reports by WIB month', async () => {
+    const historicReport = (index: number) => ({
+      id: `93000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      reportCode: `RG-${index}`, title: 'Laporan historis', category: 'forest_fire', effectiveCategory: 'forest_fire',
+      categorySource: 'user', status: 'verified', latitude: -3, longitude: 102, locationName: null,
+      incidentTime: '2024-02-29T16:00:00Z', createdAt: '2024-02-29T18:00:00Z',
+      isSimulation: false, isPublic: false, excerpt: '', priority: null,
+    })
+    mocks.rpc.mockResolvedValueOnce({ data: { total: 501, reports: Array.from({ length: 500 }, (_, index) => historicReport(index)) }, error: null })
+      .mockResolvedValueOnce({
+        data: { total: 501, reports: [{ ...historicReport(500), status: 'rejected', isSimulation: true, createdAt: '2024-01-01T18:00:00Z' }] },
+        error: null,
+      })
+
+    const result = await getAnalytics(officer, { days: 'all', dataset: 'all' })
+    expect(result.summary).toMatchObject({ total: 501, verified: 500, rejected: 1 })
+    expect(result.range).toMatchObject({ from: '2024-01-02', days: 'all', dataset: 'all' })
+    expect(result.daily).toEqual([])
+    expect(result.monthly?.slice(0, 3)).toEqual([
+      { date: '2024-01-01', count: 1 },
+      { date: '2024-02-01', count: 0 },
+      { date: '2024-03-01', count: 500 },
+    ])
+    expect(mocks.rpc).toHaveBeenNthCalledWith(2, 'admin_map_reports', { p_actor_id: officer.id, p_dataset: 'all', p_limit: 500, p_offset: 500 })
+  })
+
   it('refreshes stale scores before reading the queue and pages it', async () => {
     mocks.rpc.mockResolvedValue({ data: { total: 41, reports: [] }, error: null })
     const result = await listQueue(officer, { scope: 'active', dataset: 'all', page: 3 })

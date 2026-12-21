@@ -3,7 +3,7 @@ import { THREAT_CATEGORY_LABELS } from '#shared/constants/domain'
 import { analysisFailureMessage } from '#shared/constants/analysis'
 import type { AnalyzeReportResponse, ReportAnalysis, ReportDetail } from '../../../shared/types/report-api'
 import { readApiError } from '~/utils/api-error'
-import { formatReportDate } from '~/utils/dates'
+import ChartDataDrawer from '../admin/ChartDataDrawer.vue'
 
 const props = defineProps<{
   report: ReportDetail
@@ -11,6 +11,7 @@ const props = defineProps<{
   canAnalyze: boolean
   canForceAnalysis: boolean
   refreshReport: () => Promise<unknown>
+  compact?: boolean
 }>()
 const intent = useAnalysisIntent()
 const ready = ref(false)
@@ -27,7 +28,6 @@ const processing = computed(() => Boolean(latest.value && ['pending', 'processin
 const expired = computed(() => processing.value && Date.parse(latest.value!.processingExpiresAt || new Date(Date.parse(latest.value!.createdAt) + 120_000).toISOString()) <= now.value)
 const canRequest = computed(() => props.canAnalyze && (!processing.value || expired.value))
 const riskLabels = { high: 'Tinggi', medium: 'Sedang', low: 'Rendah', uncertain: 'Belum dapat ditentukan' }
-const attemptLabels = { pending: 'Menunggu', processing: 'Sedang dianalisis', succeeded: 'Selesai', failed: 'Gagal' }
 let timer: ReturnType<typeof setTimeout> | undefined
 let polls = 0
 
@@ -87,31 +87,47 @@ onBeforeUnmount(() => { ready.value = false; clearTimeout(timer) })
 
     <div v-if="successful" class="mt-6 space-y-5">
       <p v-if="latest?.id !== successful.id" class="form-hint">Hasil berhasil sebelumnya untuk isi laporan ini ditampilkan di bawah.</p>
-      <dl class="grid gap-5 sm:grid-cols-2">
+      <dl class="grid gap-5 sm:grid-cols-2" :class="{ 'analysis-summary': compact }">
         <div><dt class="text-sm text-charcoal/75">Kategori indikasi</dt><dd class="mt-1 font-medium">{{ categoryLabel(successful) }}</dd></div>
         <div><dt class="text-sm text-charcoal/75">Risiko menurut model</dt><dd class="mt-1 font-medium">{{ successful.riskLevel ? riskLabels[successful.riskLevel] : 'Belum tersedia' }}</dd></div>
+        <div v-if="compact && successful.confidence !== null"><dt class="text-sm text-charcoal/75">Keyakinan model</dt><dd class="mt-1 font-medium tabular-nums">{{ Math.round(successful.confidence * 100) }}%</dd></div>
       </dl>
-      <div><h3 class="text-sm font-semibold">Pengamatan visual</h3><p class="mt-2 whitespace-pre-wrap body-copy">{{ successful.visualObservation }}</p></div>
-      <div><h3 class="text-sm font-semibold">Indikator yang disebut model</h3><ul v-if="successful.detectedIndicators.length" class="mt-2 list-disc space-y-1 pl-5 text-sm leading-6"><li v-for="(indicator, index) in successful.detectedIndicators" :key="index">{{ indicator }}</li></ul><p v-else class="mt-2 body-copy">Model tidak menyebut indikator visual yang cukup jelas.</p></div>
-      <div><h3 class="text-sm font-semibold">Ringkasan alasan</h3><p class="mt-2 whitespace-pre-wrap body-copy">{{ successful.reasoningSummary }}</p></div>
-      <div class="notice"><h3 class="font-semibold">Saran pemeriksaan</h3><p class="mt-2 whitespace-pre-wrap">{{ successful.recommendation }}</p></div>
-      <p v-if="successful.confidence !== null" class="form-hint">Skor keyakinan model: {{ Math.round(successful.confidence * 100) }}%. Ini merupakan penilaian diri model yang belum terkalibrasi secara statistik.</p>
-      <p class="form-hint">Hasil ini tetap memerlukan verifikasi manusia.</p>
     </div>
     <p v-else-if="!pending && !processing && latest?.analysisStatus !== 'failed'" class="mt-4 body-copy">Isi laporan saat ini belum memiliki hasil analisis. Foto dan laporan tetap tersimpan secara privat.</p>
 
+    <component
+      :is="compact ? ChartDataDrawer : 'div'"
+      v-if="successful || (compact && analyses.length)"
+      :title="compact ? 'Rincian analisis AI' : undefined"
+      :trigger-label="compact ? 'Lihat rincian analisis' : undefined"
+      :content-label="compact ? 'Hasil dan riwayat analisis' : undefined"
+      :class="{ 'mt-5': !compact }"
+    >
+      <div :class="{ 'analysis-drawer-body': compact }">
+        <div v-if="successful" class="space-y-5">
+          <div><h3 class="text-sm font-semibold">Pengamatan visual</h3><p class="mt-2 whitespace-pre-wrap body-copy">{{ successful.visualObservation }}</p></div>
+          <div>
+            <h3 class="text-sm font-semibold">Indikator yang disebut model</h3>
+            <ul v-if="successful.detectedIndicators.length" class="mt-2 list-disc space-y-1 pl-5 text-sm leading-6">
+              <li v-for="(indicator, index) in successful.detectedIndicators" :key="index">{{ indicator }}</li>
+            </ul>
+            <p v-else class="mt-2 body-copy">Model tidak menyebut indikator visual yang cukup jelas.</p>
+          </div>
+          <div><h3 class="text-sm font-semibold">Ringkasan alasan</h3><p class="mt-2 whitespace-pre-wrap body-copy">{{ successful.reasoningSummary }}</p></div>
+          <div class="notice"><h3 class="font-semibold">Saran pemeriksaan</h3><p class="mt-2 whitespace-pre-wrap">{{ successful.recommendation }}</p></div>
+          <p v-if="successful.confidence !== null" class="form-hint">Skor keyakinan model: {{ Math.round(successful.confidence * 100) }}%. Ini merupakan penilaian diri model yang belum terkalibrasi secara statistik.</p>
+          <p class="form-hint">Hasil ini tetap memerlukan verifikasi manusia.</p>
+        </div>
+        <ReportsAnalysisHistory v-if="compact && analyses.length" :analyses="analyses" :content-revision="report.contentRevision" />
+      </div>
+    </component>
+
     <button v-if="canRequest" type="button" class="button-secondary mt-5" :disabled="pending || !ready" @click="analyze(canForceAnalysis && Boolean(successful || !['pending_analysis', 'analysis_failed'].includes(report.status)))">{{ pending ? 'Menganalisis…' : successful ? 'Analisis ulang' : latest ? 'Coba analisis lagi' : 'Analisis bukti' }}</button>
-    <details v-if="analyses.length" class="mt-6 border-t border-line pt-4">
-      <summary class="min-h-11 cursor-pointer content-center text-sm font-medium">Riwayat percobaan analisis ({{ analyses.length }})</summary>
-      <ol class="mt-4 space-y-5">
-        <li v-for="attempt in analyses" :key="attempt.id" class="border-l border-line pl-4 text-sm leading-6">
-          <p class="font-medium">{{ attemptLabels[attempt.analysisStatus] }} · Revisi {{ attempt.reportRevision }}{{ isCurrent(attempt) ? ' · isi laporan saat ini' : ' · sebelum laporan diperbaiki' }}</p>
-          <p class="text-charcoal/75">{{ formatReportDate(attempt.completedAt || attempt.createdAt) }}</p>
-          <p v-if="attempt.analysisStatus === 'failed'" class="mt-1">{{ analysisFailureMessage(attempt.errorCode) }}</p>
-          <p v-if="!isCurrent(attempt) && attempt.analysisStatus === 'succeeded'" class="mt-1 whitespace-pre-wrap">{{ attempt.visualObservation }}</p>
-          <p class="mt-1 text-xs text-charcoal/70">{{ attempt.modelName }} · {{ attempt.promptVersion }}</p>
-        </li>
-      </ol>
-    </details>
+    <ReportsAnalysisHistory v-if="!compact && analyses.length" :analyses="analyses" :content-revision="report.contentRevision" />
   </section>
 </template>
+
+<style scoped>
+.analysis-summary { border: 1px solid #e0e9e0; border-radius: 0.625rem; background: #f6f9f5; padding: 0.75rem; overflow-wrap: break-word; }
+.analysis-drawer-body { padding-top: 0.875rem; overflow-wrap: anywhere; }
+</style>

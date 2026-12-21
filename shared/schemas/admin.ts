@@ -54,7 +54,10 @@ export const queueFiltersSchema = z.preprocess(withoutBlanks, z.strictObject({
 }))
 
 export const analyticsFiltersSchema = z.preprocess(withoutBlanks, z.strictObject({
-  days: z.coerce.number().int().refine(value => (ANALYTICS_RANGES as readonly number[]).includes(value), 'Rentang waktu tidak tersedia.').default(30),
+  days: z.preprocess(
+    value => typeof value === 'string' && value !== 'all' ? Number(value) : value,
+    z.literal(ANALYTICS_RANGES, 'Rentang waktu tidak tersedia.'),
+  ).default(30),
   dataset: z.enum(ANALYTICS_DATASETS, 'Pilihan data tidak dikenal.').default('real'),
 }))
 
