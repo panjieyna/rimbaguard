@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-11-22",
-  "status": "Actual local UI captures; production deployment not assessed",
+  "capturedAt": "2026-12-22",
+  "status": "Entries dated 2026-12-22 are used in the proposal; older entries are kept from November",
   "outputScale": 2,
   "reportMutations": 0,
   "aiGenerationRequests": 0,
@@ -9,8 +9,8 @@
       "name": "home-desktop",
       "route": "/",
       "file": "docs/assets/proposal-2026/home-desktop.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": false,
       "viewport": {
         "width": 1280,
@@ -20,7 +20,7 @@
         "width": 2560,
         "height": 1800
       },
-      "sha256": "c5f943d1c17e48e1997a1a78dbaab0a0e64885b747086f0c7bdcc3d58e1e27ee"
+      "sha256": "06813ce12daf47cdcb9f51f898ea2e0c3b1c3425f3c96c1480b22a989dc29b59"
     },
     {
       "name": "workflow-desktop",
@@ -77,8 +77,8 @@
       "name": "home-mobile",
       "route": "/",
       "file": "docs/assets/proposal-2026/home-mobile.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": false,
       "viewport": {
         "width": 390,
@@ -88,31 +88,31 @@
         "width": 780,
         "height": 1688
       },
-      "sha256": "fd466f3bdff827ecd29d00844e9e8ae312dceaf872d619a97c893c725dbfe5b2"
+      "sha256": "e233dde4c1dfb07877a2b78cdc8f51ee7569bfcea23510783a96cd8686060725"
     },
     {
       "name": "assistant-desktop",
       "route": "/report",
       "file": "docs/assets/proposal-2026/assistant-desktop.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": false,
       "viewport": {
-        "width": 1100,
-        "height": 1000
+        "width": 1280,
+        "height": 900
       },
       "imagePixels": {
-        "width": 2040,
-        "height": 1498
+        "width": 2560,
+        "height": 1800
       },
-      "sha256": "599c9301b2997a6d27ffeb7ff8113217587006380a4db051c8bfdfeeabdc7e80"
+      "sha256": "caeb5cc7666b4783641bdec2db80be54f9594224605d66d00707f97c517c0cf5"
     },
     {
       "name": "report-mobile",
       "route": "/report",
       "file": "docs/assets/proposal-2026/report-mobile.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": false,
       "viewport": {
         "width": 390,
@@ -143,20 +143,20 @@
     },
     {
       "name": "officer-dashboard",
-      "route": "/admin/dashboard?dataset=simulation",
+      "route": "/admin/dashboard?dataset=all",
       "file": "docs/assets/proposal-2026/officer-dashboard.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": true,
       "viewport": {
         "width": 1440,
-        "height": 1000
+        "height": 1010
       },
       "imagePixels": {
         "width": 2880,
-        "height": 2000
+        "height": 2020
       },
-      "sha256": "d404e764e67ca0708f340a694e461a2855992bf4d3e4ecaa2236396ca26a6bea"
+      "sha256": "0f10257523da0f6b5225d128bbf140c4a0e55bd4c1dd0bdcc6ab48f677744187"
     },
     {
       "name": "officer-queue",
@@ -177,20 +177,20 @@
     },
     {
       "name": "officer-analytics",
-      "route": "/admin/analytics?dataset=simulation",
+      "route": "/admin/analytics?dataset=simulation&days=90",
       "file": "docs/assets/proposal-2026/officer-analytics.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": true,
       "viewport": {
         "width": 1440,
-        "height": 1000
+        "height": 1010
       },
       "imagePixels": {
         "width": 2880,
-        "height": 2000
+        "height": 2020
       },
-      "sha256": "3de7c6eb9dcc8ed5ed1114d93d567abfb12cb79f1d805e2fa6e103ec092f78e8"
+      "sha256": "f5d4c74b36e6a5b8a30248075a5ad5c90683a53c4903ebcbdb9a66982311b43d"
     },
     {
       "name": "officer-handling",
@@ -213,35 +213,35 @@
       "name": "officer-map",
       "route": "/admin/map?dataset=simulation",
       "file": "docs/assets/proposal-2026/officer-map.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": true,
       "viewport": {
         "width": 1440,
-        "height": 1000
+        "height": 1010
       },
       "imagePixels": {
         "width": 2880,
-        "height": 2000
+        "height": 2020
       },
-      "sha256": "161c4e7bb99570a967e4863c76aef5e1f80787997157222060251dbc423c0bd3"
+      "sha256": "48baeaa4b59bbad9e7e72423ff219bb4a813cd3e60b35633d61a8e8f75a0b818"
     },
     {
       "name": "analysis-persisted",
-      "route": "/admin/reports/[simulation-id]",
+      "route": "/admin/reports/[id]",
       "file": "docs/assets/proposal-2026/analysis-persisted.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": true,
       "viewport": {
-        "width": 1920,
-        "height": 1200
+        "width": 1440,
+        "height": 900
       },
       "imagePixels": {
-        "width": 1464,
-        "height": 1834
+        "width": 2880,
+        "height": 1800
       },
-      "sha256": "7aadd34c56dfd9ae9a2b2bcc1fd4e8085825ccb591cf42497c0bf007edb355d8",
+      "sha256": "e5dfb6f378b76231f10cdf167340040fbd7ace959944080dc3f2a53c57a09736",
       "captureNote": "Recaptured after map initialization and stable panel bounds, with no new AI generation"
     },
     {
@@ -263,20 +263,20 @@
     },
     {
       "name": "officer-review",
-      "route": "/admin/reports/[simulation-id]",
+      "route": "/admin/reports/[id]",
       "file": "docs/assets/proposal-2026/officer-review.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-22",
+      "source": "production build of the current code, local browser",
       "simulation": true,
       "viewport": {
-        "width": 1600,
-        "height": 1100
+        "width": 1440,
+        "height": 1010
       },
       "imagePixels": {
-        "width": 760,
-        "height": 6010
+        "width": 2880,
+        "height": 2020
       },
-      "sha256": "4282214453c534aceb849dc58cf15fbb4fd9709a55df082402d243b06f9d3abd"
+      "sha256": "facbb219f4140ad87bbd3d592c99c2124bbb915478f24b9d08c3bdf4b311c30c"
     }
   ]
 }

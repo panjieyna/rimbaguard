@@ -14,22 +14,20 @@ const scratch = path.join(root, '.npm-cache/proposal-pdf')
 // git-ignored .env.juri and the PDF goes to the git-ignored submission/ folder. The default
 // build is the public copy kept in the repository, without credentials.
 const privateCopy = process.argv.includes('--private')
+// File name required by the guidebook: CABANGLOMBA_NAMAKELOMPOK_ASALKAMPUS.
+const fileName = 'WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf'
 const output = privateCopy
-  ? path.join(root, 'submission/ITRUSH26_semogabisamagang_RimbaGuard.pdf')
-  : path.join(root, 'docs/ITRUSH26_semogabisamagang_RimbaGuard.pdf')
+  ? path.join(root, 'submission', fileName)
+  : path.join(root, 'docs', fileName)
 if (privateCopy) {
   process.loadEnvFile(path.join(root, '.env.juri'))
   await mkdir(path.dirname(output), { recursive: true })
 }
-const videoUrl = process.env.PROPOSAL_VIDEO_URL?.trim()
-if (videoUrl && !/^https:\/\/(youtu\.be|(www\.)?youtube\.com)\/\S+$/.test(videoUrl)) throw new Error('PROPOSAL_VIDEO_URL must be a YouTube https link')
 const fills = {
-  VIDEO_LINK: videoUrl ? `[${videoUrl.replace(/^https:\/\//, '')}](${videoUrl})` : 'Tautan dicantumkan pada formulir pengumpulan karya',
   JURI_PELAPOR_PASSWORD: privateCopy ? `\`${process.env.JURI_PELAPOR_PASSWORD}\`` : 'Tercantum pada salinan proposal untuk juri',
   JURI_PETUGAS_PASSWORD: privateCopy ? `\`${process.env.JURI_PETUGAS_PASSWORD}\`` : 'Tercantum pada salinan proposal untuk juri',
 }
 if (privateCopy && (!process.env.JURI_PELAPOR_PASSWORD || !process.env.JURI_PETUGAS_PASSWORD)) throw new Error('.env.juri is missing a demo password')
-if (privateCopy && !videoUrl) console.warn('PERINGATAN: PROPOSAL_VIDEO_URL belum diisi; tautan video belum tercantum di salinan juri.')
 await mkdir(assetDir, { recursive: true })
 await mkdir(scratch, { recursive: true })
 const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -65,31 +63,6 @@ await writeFile(path.join(assetDir, 'user-flow.svg'), svg([
   box(130, 574, 640, 88, 'Tindak lanjut → selesai → riwayat', ['Ringkasan publik memerlukan persetujuan tersendiri']),
 ].join(''), 680))
 
-const label = (x, y, text) => `<text x="${x}" y="${y}" class="small">${escape(text)}</text>`
-const rect = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" class="box"/>`
-await writeFile(path.join(assetDir, 'wireframe-public.svg'), svg([
-  box(5, 5, 430, 470, 'Beranda', [], true), box(465, 5, 430, 470, 'Penyusunan laporan', [], true),
-  rect(25, 55, 390, 45), label(40, 84, 'Logo · navigasi · menu akun'),
-  rect(25, 115, 390, 120), label(40, 151, 'Video / poster hutan'), label(40, 182, 'Judul · cerita singkat · ajakan'), label(40, 214, 'Tombol mulai melapor'),
-  rect(25, 250, 390, 55), label(40, 283, 'Aktivitas platform dari database'),
-  rect(25, 320, 390, 64), label(40, 347, 'Tiga langkah penggunaan'), label(40, 372, 'Informasi privasi'),
-  rect(25, 398, 390, 55), label(40, 431, 'Pengantar peta laporan'),
-  rect(485, 55, 390, 45), label(500, 84, 'Judul · tiga tahap pelaporan'),
-  rect(485, 115, 390, 95), label(500, 147, 'Foto pengamatan'), label(500, 179, 'Cerita singkat pengguna'),
-  rect(485, 225, 390, 90), label(500, 257, 'Asisten: pertanyaan dan draf'), label(500, 288, 'Pilihan isi formulir sendiri'),
-  rect(485, 330, 390, 63), label(500, 357, 'Lengkapi waktu dan lokasi'), label(500, 382, 'Periksa informasi'),
-  rect(485, 408, 390, 45), label(500, 437, 'Konfirmasi → kirim laporan'),
-].join(''), 490))
-await writeFile(path.join(assetDir, 'wireframe-officer.svg'), svg([
-  '<rect x="5" y="5" width="890" height="410" rx="8" class="white"/>',
-  rect(20, 20, 190, 380), label(35, 54, 'RimbaGuard'), label(35, 106, 'Ringkasan'), label(35, 150, 'Laporan'), label(35, 194, 'Peta'), label(35, 238, 'Analitik'), label(35, 282, 'Pengaturan'), label(35, 370, 'Akun / keluar'),
-  rect(230, 20, 645, 45), label(247, 50, 'Konteks halaman · menu akun'),
-  rect(230, 80, 645, 56), label(247, 115, 'Judul · deskripsi · sumber data'),
-  ...Array.from({ length: 5 }, (_, i) => rect(230 + i * 131, 152, 120, 67)),
-  ...['Total', 'Menunggu', 'Prioritas', 'Verifikasi', 'Selesai'].map((text, i) => `<text x="${290 + i * 131}" y="192" text-anchor="middle" class="small">${text}</text>`),
-  rect(230, 235, 645, 85), label(247, 267, 'Antrean: foto · judul · prioritas · status'), label(247, 301, 'Tindakan tinjau → bukti / AI / skor / audit'),
-  rect(230, 335, 645, 65), label(247, 365, 'Tren, kategori, dan tahap penanganan'), label(247, 389, 'Grafik / tabel alternatif'),
-].join(''), 430))
 const pngUri = async name => `data:image/jpeg;base64,${(await sharp(path.join(assetDir, name)).jpeg({ quality: 93, chromaSubsampling: '4:4:4', mozjpeg: true }).toBuffer()).toString('base64')}`
 await writeFile(path.join(assetDir, 'mobile-pair.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="844" viewBox="0 0 840 844"><rect width="840" height="844" fill="white"/><image x="0" y="0" width="390" height="844" href="${await pngUri('home-mobile.png')}"/><image x="450" y="0" width="390" height="844" href="${await pngUri('report-mobile.png')}"/></svg>`)
 
@@ -104,9 +77,10 @@ for (const match of text.matchAll(/!\[[^\]]*\]\(([^)]+\.png)\)/g)) {
   if (!mediaUrls.has(local)) mediaUrls.set(local, `data:image/jpeg;base64,${(await sharp(local).jpeg({ quality: 93, chromaSubsampling: '4:4:4', mozjpeg: true }).toBuffer()).toString('base64')}`)
 }
 const groups = [...text.matchAll(/<!-- page: ([a-z-]+) -->\s*([\s\S]*?)(?=<!-- page: |$)/g)].map(match => ({ id: match[1], markdown: match[2] }))
-if (groups.length < 20) throw new Error('Proposal page markers are missing')
-const expected = ['1.1', '1.2', '1.3', '1.4', '2.1', '2.2', '2.3', '2.4', '2.5', '3.1', '3.2', '3.3', '3.4', '4.1', '4.2']
-for (const section of expected) if (!text.includes(`### ${section} `)) throw new Error(`Required section missing: ${section}`)
+if (groups.length < 12) throw new Error('Proposal page markers are missing')
+// The six parts required by the Web Development branch (guidebook page 23).
+const expected = ['1. PENDAHULUAN', '2. SOLUSI DAN NILAI INOVASI', '3. TARGET PENGGUNA DAN FITUR UTAMA', '4. ARSITEKTUR SISTEM DAN SPESIFIKASI TEKNOLOGI', '5. PETUNJUK PENGGUNAAN DAN HASIL IMPLEMENTASI', '6. POTENSI PENGEMBANGAN']
+for (const section of expected) if (!text.includes(`## ${section}\n`) && !text.includes(`## ${section}\r\n`)) throw new Error(`Required section missing: ${section}`)
 let headingId = 0
 const headings = [], figures = []
 function inline(raw) {
@@ -176,6 +150,7 @@ html,body { margin: 0; padding: 0; background: white; color: #151B17; font-famil
 .sheet-body { height: 246.2mm; display: flow-root; }
 h1,h2,h3 { font-size: 12pt; line-height: 1.5; font-weight: bold; color: #172E23; margin: 0 0 4mm; break-after: avoid; }
 h1,h2 { text-align: center; }
+h2:not(:first-child) { margin-top: 9mm; }
 h3 { margin-top: 4mm; }
 p { text-align: justify; margin: 0 0 3mm; orphans: 3; widows: 3; }
 strong { font-weight: bold; }
@@ -193,18 +168,19 @@ blockquote { margin: 4mm 0; padding: 3mm 4mm; border-left: .7mm solid #557255; b
 .figure { margin: 4mm 0; text-align: center; break-inside: avoid; }
 .figure img { display: block; width: 100%; max-height: 100mm; object-fit: contain; margin: 0 auto; }
 figcaption { text-align: center; font-size: 10.5pt; line-height: 1.25; margin-top: 2mm; color: #27382A; }
-.sheet[data-group="architecture"] .figure img { max-height: 94mm; }
-.sheet[data-group="flow"] .figure img { max-height: 105mm; }
-.sheet[data-group="wireframes"] .figure img { max-height: 73mm; }
+.sheet[data-group="architecture"] .figure img { max-height: 92mm; }
 .sheet[data-group^="ui-"] .figure { margin: 2mm 0; }
-.sheet[data-group^="ui-"] .figure img { max-height: 84mm; }
-.sheet[data-group="ui-home"] .figure img { max-height: 76mm; }
-.sheet[data-group="ui-analysis"] .figure img { max-height: 155mm; }
-.sheet[data-group="ui-map"] .figure:last-of-type img { max-height: 130mm; }
-.sheet[data-group="access"] table th:first-child { width: 44%; }
-.sheet[data-group="access"] table:has(th:nth-child(3)) th:first-child { width: 18%; }
-.sheet[data-group="access"] table:has(th:nth-child(3)) th:nth-child(2) { width: 44%; }
-.sheet[data-group="access"] td code { overflow-wrap: normal; white-space: nowrap; }
+.sheet[data-group^="ui-"] .figure img { max-height: 98mm; }
+.sheet[data-group="ui-citizen"] .figure img { max-height: 76mm; }
+.sheet[data-group="ui-insight"] .figure img { max-height: 92mm; }
+.sheet[data-group="ui-map"] .figure img { max-height: 92mm; }
+.sheet[data-group="ui-map"] .figure:last-of-type img { max-height: 112mm; }
+.sheet[data-group="rubric"] th:first-child { width: 32%; }
+.sheet[data-group="rubric"] th:nth-child(2) { width: 13%; }
+.sheet[data-group="guide"] table th:first-child { width: 44%; }
+.sheet[data-group="guide"] table:has(th:nth-child(3)) th:first-child { width: 18%; }
+.sheet[data-group="guide"] table:has(th:nth-child(3)) th:nth-child(2) { width: 44%; }
+.sheet[data-group="guide"] td code { overflow-wrap: normal; white-space: nowrap; }
 .sheet[data-group="references"] p { line-height: 1.35; margin-bottom: 4mm; text-align: left; }
 .sheet[data-group="cover"] .sheet-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .sheet[data-group="cover"] h1 { margin-bottom: 4mm; color: #173D32; }
@@ -221,7 +197,7 @@ figcaption { text-align: center; font-size: 10.5pt; line-height: 1.25; margin-to
 .sheet[data-group="preface"] p:nth-last-child(-n+2) { text-align: right; }
 .page-header { position: absolute; top: 15mm; left: 25.4mm; right: 25.4mm; display: flex; justify-content: space-between; border-bottom: .2mm solid #D2D9D0; font-size: 9pt; line-height: 1.4; padding-bottom: 1mm; color: #516351; }
 .page-footer { position: absolute; bottom: 13mm; left: 25.4mm; right: 25.4mm; display: flex; justify-content: space-between; font-size: 10.5pt; line-height: 1.5; color: #405340; }
-.toc-row { display: flex; align-items: baseline; gap: 1.5mm; font-size: 12pt; line-height: 1.3; padding: 1mm 0; color: #151B17; }
+.toc-row { display: flex; align-items: baseline; gap: 1.5mm; font-size: 12pt; line-height: 1.25; padding: .55mm 0; color: #151B17; }
 .toc-row .dots { flex: 1; min-width: 4mm; border-bottom: .2mm dotted #718071; }
 .toc-row .page-number { min-width: 7mm; text-align: right; }
 .toc-row.level-3 { padding-left: 5mm; }
@@ -231,7 +207,7 @@ figcaption { text-align: center; font-size: 10.5pt; line-height: 1.25; margin-to
 @media screen { body { background: #E8EBE5; } .sheet { margin: 10mm auto; background: white; box-shadow: 0 1mm 4mm #0002; } }
 `
 const htmlPath = path.join(scratch, 'proposal.html')
-await writeFile(htmlPath, `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>RimbaGuard — Proposal Web Development IT RUSH 2026</title><meta name="author" content="Tim semogabisamagang — Institut Teknologi Del"><style>${stylesheet}</style></head><body><div id="source">${sections}</div><main id="pages"></main></body></html>`)
+await writeFile(htmlPath, `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>RimbaGuard - Proposal Web Development IT Competition 2026</title><meta name="author" content="Tim semogabisamagang — Institut Teknologi Del"><style>${stylesheet}</style></head><body><div id="source">${sections}</div><main id="pages"></main></body></html>`)
 const candidates = [process.env.RIMBAGUARD_PDF_BROWSER_PATH, process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'), process.env.PROGRAMFILES && path.join(process.env.PROGRAMFILES, 'Google/Chrome/Application/chrome.exe'), process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Microsoft/Edge/Application/msedge.exe')].filter(Boolean)
 let executablePath
 for (const candidate of candidates) { try { await access(candidate); executablePath = candidate; break } catch {} }
@@ -253,12 +229,13 @@ try {
     const sources = [...document.querySelectorAll('.source-group')]
     const toc = list => list.map(item => `<a class="toc-row level-${item.level ?? 3}" href="#${item.id}"><span class="label">${item.title}</span><span class="dots"></span><span class="page-number" data-target="${item.id}">00</span></a>`).join('')
     document.querySelector('[data-toc]').innerHTML = toc(headings)
-    document.querySelector('[data-figures]').innerHTML = toc(figures)
+    const figureList = document.querySelector('[data-figures]')
+    if (figureList) figureList.innerHTML = toc(figures)
     const overflow = body => body.scrollHeight > body.clientHeight + 1
     function newSheet(group) {
       const sheet = document.createElement('article')
       sheet.className = 'sheet'; sheet.dataset.group = group
-      sheet.innerHTML = `<div class="sheet-body"></div>${group === 'cover' ? '' : '<div class="page-header"><span>RimbaGuard</span><span>Proposal Web Development IT RUSH 2026</span></div><div class="page-footer"><span>Tim semogabisamagang · Institut Teknologi Del</span><span class="folio"></span></div>'}`
+      sheet.innerHTML = `<div class="sheet-body"></div>${group === 'cover' ? '' : '<div class="page-header"><span>RimbaGuard</span><span>Proposal Web Development · IT Competition 2026</span></div><div class="page-footer"><span>Tim semogabisamagang · Institut Teknologi Del</span><span class="folio"></span></div>'}`
       pages.append(sheet)
       return sheet.querySelector('.sheet-body')
     }

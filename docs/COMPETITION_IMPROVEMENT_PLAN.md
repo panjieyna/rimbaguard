@@ -1,6 +1,6 @@
-# Penguatan produk untuk IT RUSH — 18 November 2026
+# Penguatan produk dan kesiapan IT Competition 2026
 
-Disetujui pengguna: fitur utama, kemudahan penggunaan, QA akhir, lalu dokumentasi lomba. Hosting memakai server Delcom milik kampus; deployment bukan bagian pelaksanaan ini. PRD tetap menjadi dasar produk. Asisten di bawah adalah perluasan yang disetujui, bukan kemampuan yang sudah tersedia sebelum pekerjaan ini.
+Bagian 1–3 mencatat penguatan produk pada 18–20 November 2026. Bagian 4 dan matriks di bawahnya mencatat kesiapan untuk cabang Web Development, IT Competition 2026, HIMATIF Politeknik Negeri Indramayu. PRD tetap menjadi dasar produk.
 
 ## 1. Asisten Pelaporan AI
 
@@ -29,9 +29,11 @@ Disetujui pengguna: fitur utama, kemudahan penggunaan, QA akhir, lalu dokumentas
 ## 4. Dokumentasi lomba
 
 - [x] README, API, arsitektur, migrasi, pengujian dan batas kemampuan AI diperbarui.
-- [x] Draf proposal dan naskah video 3–5 menit siap ditinjau. Identitas tim, URL live, akun demo dan tautan video yang belum diberikan ditandai sebagai isian.
+- [x] Proposal disusun ulang ke enam bagian wajib guidebook halaman 23, dengan gambar aplikasi terbaru per 22 Desember 2026.
+- [x] Panduan demo mencakup video YouTube dan demo langsung babak final.
 - [x] Penggunaan AI/aset/library dan kendala verifikasi diungkapkan; tidak ada klaim dampak lapangan atau credential dalam dokumen.
-- [ ] Lengkapi identitas/tautan, uji di Delcom, rekam video dan ekspor proposal final sesuai guidebook. Ini memerlukan hasil hosting dan informasi tim.
+- [x] Sampul proposal memuat ketua dan dua anggota, sesuai batas 1–3 orang.
+- [ ] Kumpulkan karya paling lambat 28 Desember 2026.
 
 ## Hasil verifikasi
 
@@ -59,22 +61,21 @@ Total 26 skenario browser relevan lulus pada eksekusi/pengulangan masing-masing,
 
 Perbaikan temuan QA: struktur `dl` kartu pelapor, nama aksesibel foto saat loading, target sentuh marker 44 px, jarak cluster, kontras marker belum dihitung (rasio 5,39:1), serta penantian geometri Leaflet stabil sebelum audit target-size. Regresi alur manual dan peta lulus setelah perbaikan.
 
-Tim dikonfirmasi pengguna: **semogabisamagang**, **Institut Teknologi Del**. Nama, NIM dan peran anggota diisi nanti sesuai arahan pengguna. **Gate yang belum ditutup:** pengujian pada URL HTTPS Delcom, data anggota/akun demo pengumpulan, video dan PDF proposal final. Draf proposal ada di [COMPETITION_PROPOSAL.md](COMPETITION_PROPOSAL.md); naskah di [DEMO.md](DEMO.md).
+Tim: **semogabisamagang**, **Institut Teknologi Del**. Proposal ada di [COMPETITION_PROPOSAL.md](COMPETITION_PROPOSAL.md) dan panduan demo di [DEMO.md](DEMO.md).
 
-## Audit ulang komponen penilaian — 20 November 2026
+## Kesiapan terhadap matriks penilaian — 22 Desember 2026
 
-Audit ini memeriksa versi lokal terbaru dan guidebook halaman 4–5. Pengguna menegaskan deployment Delcom dilakukan nanti setelah perbaikan komponen selesai; audit ini tidak mencakup deployment atau pengumpulan. Nama/NIM/peran anggota tetap ditunda sesuai arahan pengguna.
+Kriteria dan bobot berikut mengikuti babak penyisihan cabang Web Development pada guidebook halaman 24. Kolom kanan adalah penilaian mandiri berdasarkan bukti, bukan nilai lomba.
 
-| Komponen dan bobot | Kesimpulan audit | Bukti / batas kesiapan |
+| Kriteria dan bobot | Bukti yang tersedia | Batas atau pekerjaan tersisa |
 |---|---|---|
-| Fungsionalitas dan kualitas teknis — 25% | Alur utama lulus lokal | Asisten nyata, persistensi/reload, konfirmasi, idempotensi, unggahan 5 MB, koreksi, keputusan petugas dan audit lulus. Satu percobaan Gemini awal gagal dengan `AI_PROVIDER_UNAVAILABLE`; kegagalan tersimpan, lalu pengujian ulang lulus. |
-| Inovasi dan ketepatan solusi — 20% | Pembeda sudah diterapkan | AI mengajukan pertanyaan pelengkap; sumber keterangan terpisah; pelapor mengonfirmasi; petugas memperoleh prioritas dengan komponen/alasan. Tidak hanya klasifikasi foto. |
-| Relevansi tema dan dampak — 15% | Relevan pada alur perlindungan hutan | Manfaat dirumuskan sebagai kelengkapan dan keterlacakan laporan. Belum ada evaluasi pengguna lapangan atau pengukuran dampak; angka dampak tidak dibuat. |
-| UI dan UX — 15% | Lulus pemeriksaan lokal | Publik/pelapor/petugas lolos audit otomatis dan overflow pada 375/768/1280/1440; navigasi publik juga diuji 320. Tahap laporan sudah simetris. Audit otomatis bukan sertifikasi aksesibilitas penuh. |
-| Kualitas source code — 15% | Kode lokal teruji; publikasi versi terbaru tertunda | 353 unit test, tipe, build, validasi, RLS dan kontrak SQL lulus. GitHub publik, tetapi push terakhir 17 November dan fitur terbaru masih berupa perubahan lokal. |
-| Dokumentasi karya — 10% | Struktur proposal diperbaiki; berkas final tertunda | Proposal kini mengikuti Kata Pengantar/Daftar Isi/BAB I–IV/Daftar Pustaka, termasuk monetisasi sebagai rencana, wireframe dan UI aktual. Video, data anggota, surat bertanda tangan serta PDF final belum tersedia. |
+| Kesesuaian Tema dan Problem Solving — 20% | Subtema Lingkungan dan Keberlanjutan; masalah, solusi, dan kaitan fitur dengan kebutuhan pengguna dijelaskan pada proposal bagian 1–3. | Belum ada evaluasi pengguna lapangan; angka dampak tidak dibuat. |
+| Fungsionalitas Website — 30% | Alur pelapor dan petugas berjalan; 399 unit test, build, tes peta, dan tes aksesibilitas lulus pada 22 Desember. | Tes alur lengkap yang membuat laporan terakhir dijalankan pada 20 November. |
+| UI dan User Experience — 20% | Gaya judul, panel, tombol, dan istilah ruang petugas sudah seragam; tampilan diuji dari 320 sampai 1920 px. | Audit otomatis bukan sertifikasi aksesibilitas penuh. |
+| Kualitas Kode dan Implementasi Teknis — 20% | TypeScript, validasi Zod, RLS, migrasi, CI/CD, dan petunjuk instalasi pada README. | Kode tidak boleh diubah setelah batas pengumpulan. |
+| Kreativitas dan Orisinalitas — 10% | Pertanyaan pelengkap, pemisahan keterangan, dan skor yang dapat dijelaskan; sumber aset, library, serta penggunaan AI diungkapkan. | Tim harus dapat menjelaskan kode di hadapan juri. |
 
-### Hasil pengujian baru
+### Hasil pengujian 20 November 2026
 
 - `npm.cmd test`: **353 lulus, 22 file**.
 - Typecheck dan build produksi terisolasi: **lulus**, tipe development utama tidak berubah.
@@ -87,20 +88,9 @@ Audit ini memeriksa versi lokal terbaru dan guidebook halaman 4–5. Pengguna me
 
 Pengujian lokal belum membuktikan perilaku reverse proxy, HTTPS, origin/callback dan koneksi pada Delcom, maupun performa jaringan perangkat pengguna. Tidak ada skor Lighthouse atau nilai juri yang dikarang.
 
-### Perbaikan dokumentasi pada audit ini
+### Syarat pengumpulan
 
-- [x] Baca template proposal resmi dari tautan guidebook; draf sebelumnya belum mengikuti struktur yang diminta.
-- [x] Sesuaikan [proposal](COMPETITION_PROPOSAL.md) ke bagian 1.1–4.2, Kata Pengantar, Daftar Isi, Daftar Pustaka dan lampiran pengujian/AI.
-- [x] Tambahkan [wireframe SVG](assets/wireframes.svg) berdasarkan struktur fitur yang sudah ada.
-- [x] Ambil UI aktual beranda, formulir asisten dan ringkasan petugas; tampilkan label simulasi pada gambar yang relevan. Gambar bukan mockup hasil AI.
-- [x] Cantumkan potensi kemitraan/monetisasi sebagai rencana, tanpa mengklaim pembayaran atau pelanggan yang belum ada.
-- [x] Periksa tautan surat orisinalitas/AI. Dokumen tertaut berisi identitas dan contoh karya pihak lain; identitas/contohnya tidak disalin ke berkas tim ini. Pernyataan final perlu diisi sesuai keadaan sebenarnya dan ditandatangani pihak berwenang.
-
-### Pekerjaan akhir di luar audit lokal
-
-1. Masukkan perubahan final ke repository publik dengan riwayat commit tetap utuh. Audit hanya membaca GitHub; belum melakukan commit atau push.
-2. Lengkapi data anggota saat pengguna siap; siapkan akun demo pengumpulan secara privat, video Unlisted 3–5 menit, proposal PDF dan surat orisinalitas/AI.
-3. Setelah pengguna deploy ke Delcom, uji ulang origin/HTTPS, callback login, upload, Gemini, verifikasi dan akses publik. Isi URL final pada proposal/README.
-4. Periksa kelengkapan berkas administratif dan ketepatan pengumpulan menurut guidebook. Tenggat dokumen: **20 November 2026, 23.59 WIB**; website aktif sampai **30 November 2026**.
-
-Kesimpulan ini merupakan penilaian kesiapan berbasis bukti implementasi, bukan pemberian nilai lomba atau jaminan hasil penjurian.
+1. Tim terdiri atas 1–3 mahasiswa aktif dari perguruan tinggi yang sama (guidebook hlm. 22). Susunan yang didaftarkan tidak dapat diubah tanpa persetujuan panitia.
+2. Proposal singkat PDF, tautan website aktif atau video YouTube, dan tautan repositori publik (hlm. 23).
+3. Nama file mengikuti `CABANGLOMBA_NAMAKELOMPOK_ASALKAMPUS` (hlm. 8).
+4. Pendaftaran batch 2 dan pengumpulan karya ditutup **28 Desember 2026** (hlm. 5). Penilaian tahap I berlangsung 29 Desember 2026–4 Januari 2027, sehingga website dan akun demo harus tetap dapat dibuka.

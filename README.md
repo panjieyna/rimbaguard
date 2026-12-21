@@ -5,9 +5,8 @@
 | | |
 |---|---|
 | **Website live** | [ifs24044-rimbaguard.s1if.cloud](https://ifs24044-rimbaguard.s1if.cloud) |
-| **Video demo** | [youtu.be/J-vmfoXlex8](https://youtu.be/J-vmfoXlex8) |
-| **Proposal** | [ITRUSH26_semogabisamagang_RimbaGuard.pdf](docs/ITRUSH26_semogabisamagang_RimbaGuard.pdf) |
-| **Akun demo** | Akun pelapor dan petugas tercantum pada Lampiran D proposal yang dikumpulkan ke panitia |
+| **Proposal** | [WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf](docs/WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf) |
+| **Akun demo** | Akun pelapor dan petugas ada pada bagian 5.1 proposal; kata sandinya hanya tercantum di salinan yang dikumpulkan ke panitia |
 | **Kompetisi** | Web Development · IT Competition 2026, HIMATIF Politeknik Negeri Indramayu |
 | **Tema** | *Empowering Innovation Through Technology* · Subtema Lingkungan dan Keberlanjutan |
 | **Tim** | semogabisamagang · Institut Teknologi Del |
@@ -179,14 +178,14 @@ Akun QA untuk uji browser disiapkan dengan `npm.cmd run test:e2e:prepare` (pelap
 
 ## Proposal
 
-Sumber proposal adalah [docs/COMPETITION_PROPOSAL.md](docs/COMPETITION_PROPOSAL.md), dirender menjadi PDF A4 Times New Roman 12 pt sesuai template panitia:
+Sumber proposal adalah [docs/COMPETITION_PROPOSAL.md](docs/COMPETITION_PROPOSAL.md), yang memuat enam bagian wajib cabang Web Development pada guidebook IT Competition 2026. Hasilnya berupa PDF A4 dengan nama file sesuai format `CABANGLOMBA_NAMAKELOMPOK_ASALKAMPUS`:
 
 ```powershell
 node scripts/build-competition-proposal.mjs            # salinan publik di docs/
 node scripts/build-competition-proposal.mjs --private  # salinan juri berisi akun demo, di submission/ (diabaikan Git)
 ```
 
-Renderer memakai Playwright/Chromium dan Sharp yang sudah menjadi dependensi proyek, tanpa server aplikasi atau permintaan jaringan. Tautan video dapat diisi melalui `PROPOSAL_VIDEO_URL`.
+Renderer memakai Playwright/Chromium dan Sharp yang sudah menjadi dependensi proyek, tanpa server aplikasi atau permintaan jaringan.
 
 ## Atribusi dan penggunaan AI
 

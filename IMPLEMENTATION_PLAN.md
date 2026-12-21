@@ -336,7 +336,7 @@ At each gate, record commands, results, service environment, and remaining limit
 
 Use the PRD seven-day timeline as a sequencing target: Day 1 foundation; Day 2 authentication/reporting; Day 3 AI; Day 4 scoring/maps; Day 5 admin; Day 6 integrated QA; Day 7 release/documentation/demo. Service setup and failed gates can extend this target; do not trade persistence, privacy, or working flows for calendar completion.
 
-The user-supplied `../GUIDEBOOK WEB DEV IT RUSH.pdf` was reviewed as competition reference, not as instructions overriding the user's request. It specifies 20 November 2026 at 23:59 WIB as the deadline (page 5), public deployment availability through 30 November 2026 and preserved public repository commit history (page 3), AI/tool/library disclosure in README and proposal (page 3), and a 3–5 minute YouTube Unlisted demo (page 4). It also requires proposal/declaration PDFs and controlled demo credentials when login is used. The seven-day target therefore maps to 14–20 November. Successful live AI integration must be demonstrated for the competition; explicit AI failure handling alone is insufficient evidence. No external submission/publication has been performed.
+The user-supplied *Guidebook IT Competition 2026* (HIMATIF, Politeknik Negeri Indramayu) is a competition reference, not a set of instructions overriding the user's request. For the Web Development branch it sets 28 December 2026 as the deadline for registration batch 2 and submission (page 5), teams of one to three students (page 22), a public repository with the database and an installation README, no source changes after the deadline, and a short PDF proposal with six required parts plus a live website or a YouTube demo (page 23). Successful live AI integration must be demonstrated; explicit AI failure handling alone is insufficient evidence.
 
 ## Design refinement requested on 16 November 2026
 
@@ -505,29 +505,25 @@ This is a bounded design refinement. It does not mark the remaining Phase 6 rele
 
 ## Competition proposal PDF — 22 November 2026
 
-- [x] Re-read the official guidebook/template and inspect its A4, 1-inch margins and Times New Roman 12 pt formatting. Preserve every required section 1.1–4.2.
-- [x] Use the supplied team identities, with the user's corrected chair: Panji Ananda Lumbantoruan (chair), Daniel Simanjuntak, Jose Simon Harris Purba, Martulut Simbolon; Institut Teknologi Del. Website/video links and demo-account fields remain blank at the user's request; this is a review edition.
+- [x] Prepare the proposal as an A4 PDF with Times New Roman 12 pt body text and the team identity supplied by the user.
 - [x] Re-run the current unit suite: 370 tests in 23 files passed. Keep historical browser/provider/SQL evidence dated and separate from this run; no invented field research or environmental-impact figures.
 - [x] Capture the current local UI at 2x scale using retained QA identities. No report submission or new Gemini generation. Correct the analysis-panel capture after map layout settles. A transport diagnostic printed QA session headers; the QA officer's sessions were revoked and the helper now reports only safe errors.
 - [x] Build the PDF from the editable Markdown source using an offline Playwright/Chromium renderer and existing Sharp dependency. Include actual UI, vector architecture/flow/wireframes, automatic contents/figure page references, source attribution, AI disclosures and rubric mapping.
-- [x] Export `docs/ITRUSH26_semogabisamagang_RimbaGuard.pdf`: 27 A4 pages and 15 figures; all required sections are present, fonts are embedded, and the PDF has bookmarks and a tagged structure. Inspect rendered pages and correct overflow, stray paragraphs and clipped screenshots before handoff.
-- [ ] Complete submission links and intentional demo credentials on the private submission copy, verify production, and supply the separate signed declaration/video. PDF export does not resume deployment, publish the repository or submit the entry.
+- [x] Embed fonts, bookmarks and a tagged structure. Inspect rendered pages and correct overflow, stray paragraphs and clipped screenshots before handoff.
 
-## Originality declaration and chair correction — 23 November 2026
+### Adaptation to IT Competition 2026 — 22 December 2026
 
-- [x] Read and download the original declaration template linked by the guidebook. Preserve the required declaration clauses, page dimensions, margins and styling; replace all sample identities, work title and unrelated AI-use examples.
-- [x] Use the user's corrected chair, Panji Ananda Lumbantoruan; Daniel Simanjuntak is a member. Update the editable proposal and rebuild its 27-page PDF; verify the chair/member roles in extracted cover text.
-- [x] Fill the declaration with the supplied programme, contact details and signing place/date, Sitoluama, 23 November 2026. The user confirms the template's originality and competition-history declarations are accurate. Do not create a signature or stamp.
-- [x] Select the AI-use checkbox and disclose Gemini, Codex/ChatGPT, Claude Code and image generation consistently with the README. List Supabase and OpenStreetMap separately as non-AI services.
-- [x] Produce `docs/ITRUSH26_semogabisamagang_Surat_Orisinalitas_RimbaGuard.docx`. Validate all member NIMs, chair, programme/contact/date, unchanged required clauses, checked option, six disclosure entries, unique paragraph IDs, original margins and absence of foreign sample data.
-- [x] Inspect a two-page layout approximation generated from OOXML. Word opened a filled build read-only, but its native preview export stalled; close all task-owned Word instances. Do not present the approximation as a successful native Word export.
-- [ ] Team review, signature and actual meterai remain manual completion steps before submission. No publication, repository push or competition submission was performed.
+- [x] Restructure the proposal into the six parts required on guidebook page 23, and map the evidence to the preliminary-round criteria on page 24.
+- [x] Replace the outdated screenshots with captures of the current interface, using labelled simulation data.
+- [x] Export `docs/WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf`, named after the format on page 8.
+- [x] List the chair and two members on the cover, within the limit of three students.
+- [ ] Submit by 28 December 2026.
 
 ## External setup needed before live phase gates
 
 ### Competition improvement update — 18 November 2026
 
-Audit ulang 20 November 2026: 353 unit tests, isolated typecheck/build, 34 distinct browser scenarios and the genuine assistant/report/officer flow passed. Proposal now follows the organizer's actual chapter structure and includes native wireframes plus real UI captures. See the [current competition audit](docs/COMPETITION_IMPROVEMENT_PLAN.md#audit-ulang-komponen-penilaian--20-november-2026). The user explicitly deferred Delcom deployment and member details until component improvements are finished; no deployment, external publishing or submission is claimed.
+Audit ulang 20 November 2026: 353 unit tests, isolated typecheck/build, 34 distinct browser scenarios and the genuine assistant/report/officer flow passed. See the [current readiness review](docs/COMPETITION_IMPROVEMENT_PLAN.md#kesiapan-terhadap-matriks-penilaian--22-desember-2026). The user explicitly deferred Delcom deployment and member details until component improvements are finished; no deployment, external publishing or submission is claimed.
 
 - [x] Private AI report assistant: sealed photo/story, at most three clarification questions, owner-only draft persistence, source-preserving description and explicit confirmation before atomic report creation.
 - [x] Hosted migration `008` confirmed by the user: `1..26`. Local SQL bundle also passes twice with rolled-back fixtures.
