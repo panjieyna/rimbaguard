@@ -16,6 +16,9 @@ Thumbs.db
 supabase/.temp/
 supabase/.branches/
 
+# Local state of AI coding tools
+.claude/
+
 
 # Rendered demo video, subtitles and recording assets (large files, not source)
 demo-video/

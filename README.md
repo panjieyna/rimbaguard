@@ -131,7 +131,9 @@ Untuk menjalankan hasil build production secara lokal: `npm.cmd run build`, lalu
 ### Supabase
 
 1. Buat proyek di [Supabase Dashboard](https://supabase.com/dashboard), lalu isi `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` di `.env`. Lihat [panduan API key](https://supabase.com/docs/guides/getting-started/api-keys). Jangan membagikan atau mencatat key ke log.
-2. Terapkan migrasi `supabase/migrations/` sesuai urutan nama. Untuk proyek yang sudah berjalan, setiap fase menyediakan bundel SQL yang menerapkan migrasi beserta pengujiannya:
+2. Siapkan database.
+   - **Proyek baru:** buka **SQL Editor → New query**, salin seluruh isi satu file dari `supabase/migrations/`, lalu jalankan. Ulangi untuk kedelapan file sesuai urutan nama, dari `20261114000100_foundation.sql` sampai `20261118000800_report_assistant.sql`, masing-masing pada query baru dan masing-masing sekali saja. Migrasi ini membuat seluruh tabel, kebijakan RLS, fungsi transaksi, dan bucket penyimpanan privat. Database baru tidak berisi akun atau laporan apa pun.
+   - **Proyek yang sudah berjalan:** setiap fase menyediakan bundel SQL yang menerapkan migrasi beserta pengujiannya:
 
    | Bundel | Isi | Hasil `finish` |
    |---|---|---|
