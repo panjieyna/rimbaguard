@@ -144,7 +144,7 @@ Browser hanya berkomunikasi dengan server Nuxt. Server memeriksa sesi, peran, as
 
 ![Gambar 2. Alur penyusunan, pemeriksaan, dan tindak lanjut laporan](assets/proposal-2026/user-flow.svg)
 
-Laporan disimpan lebih dahulu sebelum analisis berjalan, sehingga gangguan layanan AI tidak menghilangkan laporan yang sudah dikirim. Laporan yang diperbaiki pelapor dinilai ulang, dan hasil dari versi lama tidak dapat menimpa isi yang lebih baru.
+Laporan disimpan lebih dahulu sebelum analisis berjalan, sehingga gangguan layanan AI tidak menghilangkan laporan yang sudah dikirim. Gangguan sesaat dari server Gemini dicoba ulang otomatis satu kali; bila tetap gagal, pelapor atau petugas dapat meminta analisis ulang. Laporan yang diperbaiki pelapor dinilai ulang, dan hasil dari versi lama tidak dapat menimpa isi yang lebih baru.
 
 ### 4.3 Spesifikasi Teknologi
 
@@ -240,7 +240,7 @@ Peta dasar: © OpenStreetMap contributors, ODbL. [9]
 | Pemeriksaan | Waktu dan hasil |
 |---|---|
 | Website live | 22 Desember 2026: halaman, login, lupa kata sandi, batas percobaan per pengunjung, dan analisis AI berhasil diuji di rimbaguard.vercel.app. |
-| Unit test | 22 Desember 2026: 399 tes dalam 25 berkas lulus. Tes ini dijalankan ulang otomatis sebelum setiap deploy. |
+| Unit test | 23 Desember 2026: 407 tes dalam 25 berkas lulus. Tes ini dijalankan ulang otomatis sebelum setiap deploy. |
 | Pemeriksaan tipe dan build | 22 Desember 2026: lulus. |
 | Aksesibilitas | 22 Desember 2026: pemindaian axe WCAG 2.2 AA lulus untuk halaman publik, pelapor, dan petugas. |
 | Peta dan privasi | 22 Desember 2026: tiga skenario lulus, termasuk penolakan akses warga ke data petugas. |

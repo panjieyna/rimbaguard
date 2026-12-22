@@ -12,6 +12,13 @@ const LOW_THINKING_MODELS = new Set([DEFAULT_GEMINI_MODEL, 'gemini-3.5-flash'])
 export const PROMPT_VERSION = 'rimbaguard-threat-v2'
 const MAX_RESPONSE_BYTES = 65_536
 const PROVIDER_TIMEOUT_MS = 45_000
+// Gemini sometimes answers 500/502/503 for a few seconds when a model is busy
+// (seen twice on 23 December 2026; a manual retry succeeded both times). One
+// retry runs inside the same 45-second budget, so the total time is unchanged.
+const RETRY_DELAY_MS = 2_000
+const MAX_RETRY_DELAY_MS = 10_000
+const MIN_RETRY_BUDGET_MS = 10_000
+const TRANSIENT_STATUSES = new Set([500, 502, 503])
 
 export type ThreatAnalysisErrorCode = AiFailureCode
 
@@ -21,6 +28,26 @@ export class ThreatAnalysisError extends Error {
     super(AI_FAILURE_MESSAGES[code])
     this.name = 'ThreatAnalysisError'
   }
+}
+
+/** Internal marker for a server-side or transport failure that one retry may fix. */
+class TransientProviderError extends ThreatAnalysisError {
+  constructor() { super('AI_PROVIDER_UNAVAILABLE') }
+}
+
+/** Callers only ever see the plain error class. */
+function publicError(error: unknown): unknown {
+  return error instanceof TransientProviderError ? new ThreatAnalysisError('AI_PROVIDER_UNAVAILABLE') : error
+}
+
+/** Waits before the retry; resolves early when the request is aborted. */
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (ms === 0 || signal.aborted) return resolve()
+    const done = () => { clearTimeout(timer); signal.removeEventListener('abort', done); resolve() }
+    const timer = setTimeout(done, ms)
+    signal.addEventListener('abort', done, { once: true })
+  })
 }
 
 /** Validate before persisting model metadata; never echo invalid configuration. */
@@ -174,12 +201,17 @@ async function readBoundedJson(response: Response, signal: AbortSignal, checkCan
 export class GeminiThreatAnalysisProvider implements ThreatAnalysisProvider {
   private readonly fetcher: typeof globalThis.fetch
   private readonly timeoutMs: number
+  private readonly retryDelayMs: number
 
-  constructor(options: { fetcher?: typeof globalThis.fetch; timeoutMs?: number } = {}) {
+  constructor(options: { fetcher?: typeof globalThis.fetch; timeoutMs?: number; retryDelayMs?: number } = {}) {
     this.fetcher = options.fetcher ?? globalThis.fetch
     this.timeoutMs = options.timeoutMs ?? PROVIDER_TIMEOUT_MS
+    this.retryDelayMs = options.retryDelayMs ?? RETRY_DELAY_MS
     if (!Number.isInteger(this.timeoutMs) || this.timeoutMs < 1 || this.timeoutMs > PROVIDER_TIMEOUT_MS) {
       throw new TypeError('Batas waktu provider AI tidak valid.')
+    }
+    if (!Number.isInteger(this.retryDelayMs) || this.retryDelayMs < 0 || this.retryDelayMs > MAX_RETRY_DELAY_MS) {
+      throw new TypeError('Jeda percobaan ulang provider AI tidak valid.')
     }
   }
 
@@ -211,32 +243,55 @@ export class GeminiThreatAnalysisProvider implements ThreatAnalysisProvider {
       if (timeout.aborted) throw new ThreatAnalysisError('AI_TIMEOUT')
     }
     checkCancellation()
+    const deadline = Date.now() + this.timeoutMs
+    // URL and request shape are fixed. Reusable keys exist only in headers;
+    // reporter identity, coordinates and Storage/signed URLs are never sent.
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: request.systemInstruction }] },
+      contents: [{ role: 'user', parts: [
+        { text: request.text },
+        { inlineData: { mimeType: 'image/jpeg', data: Buffer.from(request.image).toString('base64') } },
+      ] }],
+      generationConfig: {
+        candidateCount: 1, maxOutputTokens: 8_192, responseMimeType: 'application/json', responseJsonSchema: request.outputSchema,
+        // The fixed-schema triage task needs the documented low-latency
+        // setting. Do not send this model-specific option to arbitrary models.
+        ...(LOW_THINKING_MODELS.has(model) ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}),
+      },
+    })
     try {
-      // URL and request shape are fixed. Reusable keys exist only in headers;
-      // reporter identity, coordinates and Storage/signed URLs are never sent.
+      return await this.attempt(model, apiKey, body, signal, checkCancellation)
+    }
+    catch (error) {
+      // Only a busy server or a dropped connection is retried, once, and only
+      // with enough of the shared budget left. Quota, auth, bad requests,
+      // timeouts, blocked and invalid output fail immediately.
+      if (!(error instanceof TransientProviderError) || deadline - Date.now() < MIN_RETRY_BUDGET_MS) throw publicError(error)
+    }
+    await pause(this.retryDelayMs, signal)
+    checkCancellation()
+    try {
+      return await this.attempt(model, apiKey, body, signal, checkCancellation)
+    }
+    catch (error) {
+      throw publicError(error)
+    }
+  }
+
+  /** One provider request. Every failure is a fixed ThreatAnalysisError code. */
+  private async attempt(model: string, apiKey: string, body: string, signal: AbortSignal, checkCancellation: () => void): Promise<{ value: unknown; modelName: string }> {
+    try {
       const response = await this.fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
         signal,
         redirect: 'error',
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: request.systemInstruction }] },
-          contents: [{ role: 'user', parts: [
-            { text: request.text },
-            { inlineData: { mimeType: 'image/jpeg', data: Buffer.from(request.image).toString('base64') } },
-          ] }],
-          generationConfig: {
-            candidateCount: 1, maxOutputTokens: 8_192, responseMimeType: 'application/json', responseJsonSchema: request.outputSchema,
-            // The fixed-schema triage task needs the documented low-latency
-            // setting. Do not send this model-specific option to arbitrary models.
-            ...(LOW_THINKING_MODELS.has(model) ? { thinkingConfig: { thinkingLevel: 'LOW' } } : {}),
-          },
-        }),
+        body,
       })
       checkCancellation()
       if (!response.ok) {
         await response.body?.cancel().catch(() => undefined)
-        throw providerFailure(response.status)
+        throw TRANSIENT_STATUSES.has(response.status) ? new TransientProviderError() : providerFailure(response.status)
       }
       const decoded = envelopeSchema.safeParse(await readBoundedJson(response, signal, checkCancellation))
       if (!decoded.success) throw new ThreatAnalysisError('AI_INVALID_OUTPUT')
@@ -262,7 +317,7 @@ export class GeminiThreatAnalysisProvider implements ThreatAnalysisProvider {
       if (error instanceof ThreatAnalysisError) throw error
       // Fetch exceptions can include headers, bodies, URLs or an abort reason.
       // Never retain their message, stack or cause as application error content.
-      throw new ThreatAnalysisError('AI_PROVIDER_UNAVAILABLE')
+      throw new TransientProviderError()
     }
   }
 }

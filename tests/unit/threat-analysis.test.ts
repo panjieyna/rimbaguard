@@ -31,7 +31,11 @@ function fixtureProvider(value: unknown = envelope(), status = 200, headers: Rec
   const fetcher = vi.fn<typeof globalThis.fetch>(async () => new Response(JSON.stringify(value), {
     status, headers: { 'content-type': 'application/json', ...headers },
   }))
-  return { provider: new GeminiThreatAnalysisProvider({ fetcher }), fetcher }
+  return { provider: new GeminiThreatAnalysisProvider({ fetcher, retryDelayMs: 0 }), fetcher }
+}
+
+function jsonResponse(value: unknown, status = 200) {
+  return new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } })
 }
 
 async function failureCode(operation: Promise<unknown>, expected: ThreatAnalysisErrorCode) {
@@ -131,18 +135,66 @@ describe('Gemini threat-analysis provider', () => {
 
   it.each([
     [401, 'AI_AUTH_FAILED'], [403, 'AI_AUTH_FAILED'], [404, 'AI_MODEL_UNAVAILABLE'],
-    [408, 'AI_TIMEOUT'], [429, 'AI_QUOTA_EXCEEDED'], [504, 'AI_TIMEOUT'],
-    [400, 'AI_PROVIDER_UNAVAILABLE'], [500, 'AI_PROVIDER_UNAVAILABLE'], [503, 'AI_PROVIDER_UNAVAILABLE'],
-  ] as const)('maps HTTP %s to a safe error without hidden retries', async (status, code) => {
+    [408, 'AI_TIMEOUT'], [429, 'AI_QUOTA_EXCEEDED'], [504, 'AI_TIMEOUT'], [400, 'AI_PROVIDER_UNAVAILABLE'],
+  ] as const)('maps HTTP %s to a safe error without retrying', async (status, code) => {
     const { provider, fetcher } = fixtureProvider({ error: { message: `private provider detail ${apiKey}` } }, status)
     await failureCode(provider.analyze(input, { apiKey }), code)
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
-  it('discards the message and cause of a rejected network request', async () => {
+  it.each([500, 502, 503])('retries a busy provider (HTTP %s) exactly once before failing safely', async status => {
+    const { provider, fetcher } = fixtureProvider({ error: { message: `private provider detail ${apiKey}` } }, status)
+    await failureCode(provider.analyze(input, { apiKey }), 'AI_PROVIDER_UNAVAILABLE')
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    try { await provider.analyze(input, { apiKey }) }
+    catch (error) { expect((error as Error).constructor).toBe(ThreatAnalysisError) }
+  })
+
+  it('returns the validated result when the single retry succeeds', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(jsonResponse({ error: { message: 'busy' } }, 503))
+      .mockResolvedValueOnce(jsonResponse(envelope()))
+    const result = await new GeminiThreatAnalysisProvider({ fetcher, retryDelayMs: 0 }).analyze(input, { apiKey })
+    expect(result.output).toEqual(output)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(fetcher.mock.calls[1]![1]!.body).toBe(fetcher.mock.calls[0]![1]!.body)
+  })
+
+  it('discards the message and cause of a rejected network request and retries it once', async () => {
     const fetcher = vi.fn<typeof globalThis.fetch>(async () => { throw new Error(`private transport ${apiKey}`, { cause: new Error('private cause') }) })
-    await failureCode(new GeminiThreatAnalysisProvider({ fetcher }).analyze(input, { apiKey }), 'AI_PROVIDER_UNAVAILABLE')
+    await failureCode(new GeminiThreatAnalysisProvider({ fetcher, retryDelayMs: 0 }).analyze(input, { apiKey }), 'AI_PROVIDER_UNAVAILABLE')
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('recovers when a dropped connection succeeds on the retry', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>()
+      .mockRejectedValueOnce(new Error(`private transport ${apiKey}`))
+      .mockResolvedValueOnce(jsonResponse(envelope()))
+    const result = await new GeminiThreatAnalysisProvider({ fetcher, retryDelayMs: 0 }).analyze(input, { apiKey })
+    expect(result.output).toEqual(output)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not retry when too little of the shared time budget remains', async () => {
+    const fetcher = vi.fn<typeof globalThis.fetch>(async () => jsonResponse({ error: { message: 'busy' } }, 503))
+    await failureCode(new GeminiThreatAnalysisProvider({ fetcher, timeoutMs: 5_000, retryDelayMs: 0 }).analyze(input, { apiKey }), 'AI_PROVIDER_UNAVAILABLE')
     expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops waiting for the retry when the caller cancels', async () => {
+    const controller = new AbortController()
+    const fetcher = vi.fn<typeof globalThis.fetch>(async () => {
+      setTimeout(() => controller.abort(`private caller reason ${apiKey}`), 10)
+      return jsonResponse({ error: { message: 'busy' } }, 503)
+    })
+    const started = Date.now()
+    await failureCode(new GeminiThreatAnalysisProvider({ fetcher, retryDelayMs: 5_000 }).analyze(input, { apiKey, signal: controller.signal }), 'AI_INTERRUPTED')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(Date.now() - started).toBeLessThan(2_000)
+  })
+
+  it.each([-1, 1.5, 10_001])('rejects an invalid retry delay %s', retryDelayMs => {
+    expect(() => new GeminiThreatAnalysisProvider({ retryDelayMs })).toThrow(TypeError)
   })
 
   it.each([

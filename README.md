@@ -107,7 +107,7 @@ Dokumen lengkap: [PRD](PRD.md), [rencana implementasi](IMPLEMENTATION_PLAN.md), 
 Website berjalan di [Vercel](https://rimbaguard.vercel.app) dan di-deploy dari branch `main`:
 
 1. Setiap push ke `main` memicu deploy otomatis.
-2. Build command `npm run test && npm run build` menjalankan 399 unit test lebih dulu. Deploy dibatalkan bila ada tes yang gagal, dan versi sebelumnya tetap online.
+2. Build command `npm run test && npm run build` menjalankan 407 unit test lebih dulu. Deploy dibatalkan bila ada tes yang gagal, dan versi sebelumnya tetap online.
 3. Fungsi server berjalan di wilayah Singapura (`sin1`), dekat dengan database Supabase. Wilayah ini diatur di **Settings → Functions** proyek Vercel.
 
 Variabel lingkungan production (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `RIMBAGUARD_SETUP_MODE=false`, dan `NUXT_PUBLIC_APP_URL` berbentuk HTTPS) diisi di **Settings → Environment Variables** proyek Vercel, khusus environment Production, dan tidak pernah masuk ke repository. Server production menolak berjalan dengan setup mode, konfigurasi Supabase yang tidak lengkap, atau URL aplikasi non-HTTPS.
@@ -154,13 +154,13 @@ Untuk menjalankan hasil build production secara lokal: `npm.cmd run build`, lalu
 
 ### Gemini
 
-Buat key di [Google AI Studio](https://aistudio.google.com/apikey) dan isi `GEMINI_API_KEY` di `.env`. Model default adalah `gemini-3.5-flash-lite`; `GEMINI_MODEL` dapat menimpanya secara eksplisit tanpa fallback diam-diam. Permintaan dibatasi 10 per pengguna dan 3 per laporan dalam 10 menit, respons provider dibatasi 64 KB/45 detik, dan model tidak menerima identitas maupun koordinat pelapor.
+Buat key di [Google AI Studio](https://aistudio.google.com/apikey) dan isi `GEMINI_API_KEY` di `.env`. Model default adalah `gemini-3.5-flash-lite`; `GEMINI_MODEL` dapat menimpanya secara eksplisit tanpa fallback diam-diam. Permintaan dibatasi 10 per pengguna dan 3 per laporan dalam 10 menit, respons provider dibatasi 64 KB/45 detik, dan model tidak menerima identitas maupun koordinat pelapor. Gangguan sesaat dari server Gemini (HTTP 500/502/503 atau koneksi terputus) dicoba ulang otomatis satu kali di dalam batas 45 detik yang sama. Kuota habis, timeout, dan keluaran tidak valid langsung dicatat sebagai kegagalan yang dapat dicoba ulang oleh pelapor atau petugas.
 
 ## Pengujian
 
 ```powershell
 npm.cmd run typecheck
-npm.cmd run test              # 399 unit test (juga dijalankan Vercel sebelum setiap deploy)
+npm.cmd run test              # 407 unit test (juga dijalankan Vercel sebelum setiap deploy)
 npm.cmd run build
 npm.cmd run check:services    # koneksi dan skema Supabase
 npm.cmd run check:reporting   # ledger unggahan dan RPC statistik

@@ -70,7 +70,7 @@ Kriteria dan bobot berikut mengikuti babak penyisihan cabang Web Development pad
 | Kriteria dan bobot | Bukti yang tersedia | Batas atau pekerjaan tersisa |
 |---|---|---|
 | Kesesuaian Tema dan Problem Solving — 20% | Subtema Lingkungan dan Keberlanjutan; masalah, solusi, dan kaitan fitur dengan kebutuhan pengguna dijelaskan pada proposal bagian 1–3. | Belum ada evaluasi pengguna lapangan; angka dampak tidak dibuat. |
-| Fungsionalitas Website — 30% | Alur pelapor dan petugas berjalan; 399 unit test, build, tes peta, dan tes aksesibilitas lulus pada 22 Desember. | Tes alur lengkap yang membuat laporan terakhir dijalankan pada 20 November. |
+| Fungsionalitas Website — 30% | Alur pelapor dan petugas berjalan; 407 unit test, build, tes peta, dan tes aksesibilitas lulus pada 22–23 Desember. | Tes alur lengkap yang membuat laporan terakhir dijalankan pada 20 November. |
 | UI dan User Experience — 20% | Gaya judul, panel, tombol, dan istilah ruang petugas sudah seragam; tampilan diuji dari 320 sampai 1920 px. | Audit otomatis bukan sertifikasi aksesibilitas penuh. |
 | Kualitas Kode dan Implementasi Teknis — 20% | TypeScript, validasi Zod, RLS, migrasi, CI/CD, dan petunjuk instalasi pada README. | Kode tidak boleh diubah setelah batas pengumpulan. |
 | Kreativitas dan Orisinalitas — 10% | Pertanyaan pelengkap, pemisahan keterangan, dan skor yang dapat dijelaskan; sumber aset, library, serta penggunaan AI diungkapkan. | Tim harus dapat menjelaskan kode di hadapan juri. |
