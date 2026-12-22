@@ -157,7 +157,7 @@ Laporan disimpan lebih dahulu sebelum analisis berjalan, sehingga gangguan layan
 | Peta dan grafik | Leaflet, OpenStreetMap, dan Chart.js [9] |
 | Gambar | Sharp untuk memeriksa, menormalisasi, dan menghapus metadata foto |
 | Pengujian | Vitest, Playwright, dan axe |
-| Rilis | Jenkins dan Delcom; deploy dibatalkan bila ada tes yang gagal |
+| Hosting | Vercel dengan server di Singapura; setiap deploy menjalankan unit test lebih dulu dan dibatalkan bila ada yang gagal |
 
 ### 4.4 Struktur Kode, Database, dan Keamanan
 
@@ -178,7 +178,7 @@ Laporan, draf, analisis, skor, dan audit tersimpan di PostgreSQL. Perubahan stat
 
 | Kanal | Tautan |
 |---|---|
-| Website | [ifs24044-rimbaguard.s1if.cloud](https://ifs24044-rimbaguard.s1if.cloud) |
+| Website | [rimbaguard.vercel.app](https://rimbaguard.vercel.app) |
 | Repositori publik | [github.com/panjieyna/rimbaguard](https://github.com/panjieyna/rimbaguard) |
 
 | Akun demo | Email | Kata sandi |
@@ -239,6 +239,7 @@ Peta dasar: © OpenStreetMap contributors, ODbL. [9]
 
 | Pemeriksaan | Waktu dan hasil |
 |---|---|
+| Website live | 22 Desember 2026: halaman, login, lupa kata sandi, batas percobaan per pengunjung, dan analisis AI berhasil diuji di rimbaguard.vercel.app. |
 | Unit test | 22 Desember 2026: 399 tes dalam 25 berkas lulus. Tes ini dijalankan ulang otomatis sebelum setiap deploy. |
 | Pemeriksaan tipe dan build | 22 Desember 2026: lulus. |
 | Aksesibilitas | 22 Desember 2026: pemindaian axe WCAG 2.2 AA lulus untuk halaman publik, pelapor, dan petugas. |
@@ -320,4 +321,4 @@ Pemetaan ini mengikuti matriks penilaian babak penyisihan cabang Web Development
 
 **Referensi desain.** Susunan navigasi dan video beranda terinspirasi dari tata letak Gojek.io. Logo dan media Gojek tidak digunakan.
 
-**Library dan layanan.** Nuxt/Vue, TypeScript, Tailwind CSS, Inter, Supabase, Gemini API, Zod, Sharp, Leaflet, leaflet.markercluster, OpenStreetMap, Chart.js, Vitest, Playwright, axe, Jenkins, dan Delcom digunakan sesuai lisensinya. Versi dependensi tersedia pada package.json dan package-lock.json.
+**Library dan layanan.** Nuxt/Vue, TypeScript, Tailwind CSS, Inter, Supabase, Gemini API, Zod, Sharp, Leaflet, leaflet.markercluster, OpenStreetMap, Chart.js, Vitest, Playwright, axe, dan Vercel digunakan sesuai lisensinya. Versi dependensi tersedia pada package.json dan package-lock.json.

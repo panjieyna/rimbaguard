@@ -39,7 +39,7 @@ Setiap laporan memiliki `revision`. Aksi petugas mengirim `expectedRevision`. Bi
 
 ## Endpoint warga dan autentikasi
 
-Batas per IP memakai alamat pengunjung, bukan alamat nginx: `X-Forwarded-For` hanya dibaca bila koneksi datang dari proxy di jaringan internal, dan yang dipakai adalah alamat yang ditambahkan proxy itu. Di belakang proxy berlaku pula batas seluruh situs sebesar 10 kali batas per IP.
+Batas per IP memakai alamat pengunjung, bukan alamat proxy hosting: `X-Forwarded-For` hanya dibaca bila koneksi datang dari proxy di jaringan internal, dan yang dipakai adalah alamat yang ditambahkan proxy itu. Di belakang proxy berlaku pula batas seluruh situs sebesar 10 kali batas per IP.
 
 | Metode | Endpoint | Fungsi |
 |---|---|---|

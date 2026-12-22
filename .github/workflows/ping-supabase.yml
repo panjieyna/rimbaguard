@@ -22,7 +22,7 @@ jobs:
     steps:
       - name: Minta statistik publik (menjalankan kueri database)
         env:
-          PING_URL: https://ifs24044-rimbaguard.s1if.cloud/api/public/statistics
+          PING_URL: https://rimbaguard.vercel.app/api/public/statistics
         run: |
           status=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
             --retry 3 --retry-delay 30 --max-time 30 "$PING_URL") || status="000"

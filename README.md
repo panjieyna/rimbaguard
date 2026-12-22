@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Website live** | [ifs24044-rimbaguard.s1if.cloud](https://ifs24044-rimbaguard.s1if.cloud) |
+| **Website live** | [rimbaguard.vercel.app](https://rimbaguard.vercel.app) |
 | **Proposal** | [WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf](docs/WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf) |
 | **Akun demo** | Akun pelapor dan petugas ada pada bagian 5.1 proposal; kata sandinya hanya tercantum di salinan yang dikumpulkan ke panitia |
 | **Kompetisi** | Web Development · IT Competition 2026, HIMATIF Politeknik Negeri Indramayu |
@@ -69,7 +69,7 @@ Tinggi ≥ 75, sedang ≥ 45, rendah < 45. Kategori yang dinilai berurutan: kore
 | Peta dan grafik | Leaflet, OpenStreetMap, leaflet.markercluster, Chart.js dengan tabel alternatif |
 | Gambar | Sharp untuk validasi, normalisasi, dan penghapusan metadata |
 | Pengujian | Vitest, Playwright, axe-core |
-| CI/CD | Jenkins dan Delcom ([Jenkinsfile](Jenkinsfile)) |
+| Hosting | Vercel, fungsi server di wilayah Singapura |
 
 ## Arsitektur dan keamanan
 
@@ -102,17 +102,15 @@ Struktur kode:
 
 Dokumen lengkap: [PRD](PRD.md), [rencana implementasi](IMPLEMENTATION_PLAN.md), [arsitektur](docs/ARCHITECTURE.md), [kontrak API](docs/API.md), [skrip demo](docs/DEMO.md).
 
-## CI/CD dan deployment
+## Deployment
 
-Setiap deploy dari branch `main` berjalan melalui pipeline Jenkins pada [Jenkinsfile](Jenkinsfile):
+Website berjalan di [Vercel](https://rimbaguard.vercel.app) dan di-deploy dari branch `main`:
 
-1. **Checkout** kode dari GitHub.
-2. **Install & Test**: `npm ci` lalu 399 unit test Vitest di container `node:24-alpine`. Deploy dibatalkan bila ada tes yang gagal.
-3. **Package**: aplikasi dibungkus tanpa `node_modules`, `.env`, dan hasil build lokal.
-4. **Publish** artefak ke Jenkins.
-5. **Deploy**: Delcom mengunduh artefak, menjalankan `npm run build` dan `npm start`, lalu pipeline memantau status hingga berhasil.
+1. Setiap push ke `main` memicu deploy otomatis.
+2. Build command `npm run test && npm run build` menjalankan 399 unit test lebih dulu. Deploy dibatalkan bila ada tes yang gagal, dan versi sebelumnya tetap online.
+3. Fungsi server berjalan di wilayah Singapura (`sin1`), dekat dengan database Supabase. Wilayah ini diatur di **Settings → Functions** proyek Vercel.
 
-Variabel lingkungan production (Supabase, Gemini, `NUXT_PUBLIC_APP_URL` berbentuk HTTPS) diisi di tab `.env` website Delcom dan tidak pernah masuk ke repository. Server production menolak berjalan dengan setup mode, konfigurasi Supabase yang tidak lengkap, atau URL aplikasi non-HTTPS.
+Variabel lingkungan production (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `RIMBAGUARD_SETUP_MODE=false`, dan `NUXT_PUBLIC_APP_URL` berbentuk HTTPS) diisi di **Settings → Environment Variables** proyek Vercel, khusus environment Production, dan tidak pernah masuk ke repository. Server production menolak berjalan dengan setup mode, konfigurasi Supabase yang tidak lengkap, atau URL aplikasi non-HTTPS.
 
 Proyek Supabase paket gratis dijeda setelah sekitar seminggu tanpa aktivitas. Workflow GitHub Actions [Ping harian Supabase](.github/workflows/ping-supabase.yml) memanggil `/api/public/statistics` di website live setiap hari pukul 08.00 WIB, sehingga database tetap aktif, dan gagal dengan pesan jelas bila website tidak menjawab. Workflow ini juga dapat dijalankan manual dari tab Actions.
 
@@ -160,7 +158,7 @@ Buat key di [Google AI Studio](https://aistudio.google.com/apikey) dan isi `GEMI
 
 ```powershell
 npm.cmd run typecheck
-npm.cmd run test              # 399 unit test (juga dijalankan Jenkins pada setiap deploy)
+npm.cmd run test              # 399 unit test (juga dijalankan Vercel sebelum setiap deploy)
 npm.cmd run build
 npm.cmd run check:services    # koneksi dan skema Supabase
 npm.cmd run check:reporting   # ledger unggahan dan RPC statistik

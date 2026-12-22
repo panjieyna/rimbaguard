@@ -86,7 +86,7 @@ Kriteria dan bobot berikut mengikuti babak penyisihan cabang Web Development pad
 - Pemeriksaan koneksi/skema/bucket Supabase: **lulus**. Smoke HTTP: **9 lulus**. Kegagalan konfigurasi pada build produksi: **21 lulus**.
 - Pemindaian **247 artefak browser**: **nol** nilai credential privat ditemukan. Tidak ada pengiriman email atau publikasi laporan pada audit ini; laporan uji memakai akun simulasi yang ditetapkan server.
 
-Pengujian lokal belum membuktikan perilaku reverse proxy, HTTPS, origin/callback dan koneksi pada Delcom, maupun performa jaringan perangkat pengguna. Tidak ada skor Lighthouse atau nilai juri yang dikarang.
+Pengujian lokal belum membuktikan perilaku reverse proxy, HTTPS, origin/callback dan koneksi pada hosting, maupun performa jaringan perangkat pengguna. Tidak ada skor Lighthouse atau nilai juri yang dikarang.
 
 ### Syarat pengumpulan
 

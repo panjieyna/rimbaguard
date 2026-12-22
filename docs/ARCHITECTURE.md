@@ -47,7 +47,7 @@ Perhitungan diserialkan dengan advisory lock. Perubahan satu laporan menandai li
 ## Batas keamanan dan privasi
 
 - **Sesi**: cookie HttpOnly, `SameSite=Lax`, `Secure` di produksi. "Keluar dari semua perangkat" mencabut seluruh sesi akun; cookie yang disalin ikut tidak berlaku.
-- **Mutasi**: wajib JSON dari origin aplikasi; body maksimal 64 KB; rate limit tersimpan di database sehingga berlaku untuk semua instance server. Sebelum login, batas dihitung per alamat pengunjung yang diteruskan nginx (`server/utils/client-address.ts`).
+- **Mutasi**: wajib JSON dari origin aplikasi; body maksimal 64 KB; rate limit tersimpan di database sehingga berlaku untuk semua instance server. Sebelum login, batas dihitung per alamat pengunjung yang diteruskan proxy hosting (`server/utils/client-address.ts`).
 - **Peran**: diperiksa di setiap handler dan diperiksa ulang di fungsi database. Peran admin hanya diberikan operator melalui SQL Editor.
 - **Privasi laporan**: laporan dan bukti privat secara default; bukti hanya dapat dibuka dengan signed URL lima menit untuk pemilik atau petugas. Pelapor tidak melihat skor, catatan internal, alasan koreksi kategori, alasan penarikan publikasi, maupun kode kegagalan AI.
 - **Cache**: respons API dan halaman untuk pengunjung yang masuk dikirim dengan `private, no-store`.

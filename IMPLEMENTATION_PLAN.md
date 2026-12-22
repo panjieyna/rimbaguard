@@ -424,7 +424,7 @@ This is a bounded design refinement. It does not mark the remaining Phase 6 rele
 - [x] Replace the homepage photograph with licensed Pexels forest footage by Mikhail Nilov, served locally as silent eight-second 1080p (1.28 MB) / 720p (0.69 MB) loops with responsive posters. Preserve source/license details in `public/images/ATTRIBUTION.md`, README and proposal.
 - [x] Provide suspension outside the viewport/hidden tabs, poster fallback on failure, and no automatic video download for reduced-motion or data-saving preferences. The visible pause/play control was subsequently removed at the user's request on 21 November 2026.
 - [x] Verify actual playback, pause/resume, mobile video dimensions, keyboard navigation, fallback and account/logout behavior: 22 relevant browser scenarios passed, including automated accessibility checks. Isolated typecheck and production build passed. Direct final officer navigation checks at 1280/1440 px show no overflow; update the actual homepage capture in `docs/assets/home-hero.png`.
-- [x] Resume only the requested design work. Delcom CI/CD setup remains deferred by the user; this change does not deploy or push the repository.
+- [x] Resume only the requested design work. Deployment setup remains deferred by the user; this change does not deploy or push the repository.
 
 ## Video controls and profile photo restoration — 21 November 2026
 
@@ -467,7 +467,7 @@ This is a bounded design refinement. It does not mark the remaining Phase 6 rele
 - [x] Align `/about`, `/reports`, `/report` and `/reports/:id` with the final homepage and public map: shared content width, plain ivory introductions, Inter typography, restrained white surfaces and forest-green pill actions. Keep the existing About photograph and readable workflow/privacy sections; simplify report cards, the three-step form, assistant and detail sidebar without changing report permissions or submission behavior.
 - [x] Fix a validation issue discovered during mobile inspection: missing or invalid categories now show a short Indonesian instruction instead of raw enum values. Allow error text to wrap so long messages cannot widen the form.
 - [x] Inspect all four pages at 1440/768/375/320 px: 16 layout checks pass with aligned headings and no horizontal overflow. Seven existing browser navigation/accessibility scenarios, 54 contract unit tests, isolated typecheck and production build pass. Verify local photo preview, invalid submission and browser-emulated GPS without creating reports, uploading evidence or calling Gemini. Physical-device GPS accuracy is outside this inspection.
-- [x] Preserve the running development server, existing data, simulation labels and previous changes. Delcom deployment and GitHub publishing remain deferred.
+- [x] Preserve the running development server, existing data, simulation labels and previous changes. Deployment and GitHub publishing remain deferred.
 
 ## Citizen report-card photos — 21 November 2026
 
@@ -516,6 +516,7 @@ This is a bounded design refinement. It does not mark the remaining Phase 6 rele
 - [x] Restructure the proposal into the six parts required on guidebook page 23, and map the evidence to the preliminary-round criteria on page 24.
 - [x] Replace the outdated screenshots with captures of the current interface, using labelled simulation data.
 - [x] Export `docs/WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf`, named after the format on page 8.
+- [x] Host the site on Vercel at `https://rimbaguard.vercel.app`, with server functions in Singapore (`sin1`) and unit tests run before every deploy. Pages, sign-in, password recovery, per-visitor rate limits and a live AI analysis were verified there.
 - [x] List the chair and two members on the cover, within the limit of three students.
 - [ ] Submit by 28 December 2026.
 
@@ -523,20 +524,20 @@ This is a bounded design refinement. It does not mark the remaining Phase 6 rele
 
 ### Competition improvement update — 18 November 2026
 
-Audit ulang 20 November 2026: 353 unit tests, isolated typecheck/build, 34 distinct browser scenarios and the genuine assistant/report/officer flow passed. See the [current readiness review](docs/COMPETITION_IMPROVEMENT_PLAN.md#kesiapan-terhadap-matriks-penilaian--22-desember-2026). The user explicitly deferred Delcom deployment and member details until component improvements are finished; no deployment, external publishing or submission is claimed.
+Audit ulang 20 November 2026: 353 unit tests, isolated typecheck/build, 34 distinct browser scenarios and the genuine assistant/report/officer flow passed. See the [current readiness review](docs/COMPETITION_IMPROVEMENT_PLAN.md#kesiapan-terhadap-matriks-penilaian--22-desember-2026). The user explicitly deferred deployment and member details until component improvements are finished; no deployment, external publishing or submission is claimed.
 
 - [x] Private AI report assistant: sealed photo/story, at most three clarification questions, owner-only draft persistence, source-preserving description and explicit confirmation before atomic report creation.
 - [x] Hosted migration `008` confirmed by the user: `1..26`. Local SQL bundle also passes twice with rolled-back fixtures.
 - [x] Live assistant acceptance and post-submission analysis pass with `gemini-3.5-flash-lite`; previous Flash 3.5 timeout/503 is resolved by an explicit verified model change in default configuration, `.env.example` and local `.env`.
 - [x] 353 unit tests, isolated typecheck/build, manual 5 MB upload/correction, officer workflow, map/privacy/security and automated accessibility regression pass. Detailed scopes and limits: [competition improvement checklist](docs/COMPETITION_IMPROVEMENT_PLAN.md).
 - [x] README/API/architecture updated; draft proposal and 3–5 minute demo script prepared. Team: **semogabisamagang**, institution: **Institut Teknologi Del**. Members/NIM/roles are deferred at the user's request.
-- [ ] Deploy and verify HTTPS Delcom URL; prepare final demo accounts, video and proposal PDF after the remaining details are available. Public deployment and final submission are not claimed complete.
+- [ ] Deploy and verify the HTTPS production URL; prepare final demo accounts, video and proposal PDF after the remaining details are available. Public deployment and final submission are not claimed complete.
 
 | Dependency | Required setup | Needed by |
 | --- | --- | --- |
 | Supabase | A project URL, anonymous/publishable project credential kept server-side, server service-role credential, access to apply SQL/storage policies, Auth site/redirect configuration, and a restricted initial-admin provisioning path. | Phase 1 database gate and Phase 2 live authentication/reporting. |
 | Gemini | A server API key, available quota, and an enabled model with image input and structured output. | Phase 3 live AI gate. |
-| Hosting | Access to the campus Delcom server selected by the user, deployment secrets, HTTPS production URL/callback configuration, and the documented request-driven score refresh. | Phase 6 deployment gate. |
+| Hosting | A hosting account, deployment secrets, HTTPS production URL/callback configuration, and the documented request-driven score refresh. | Phase 6 deployment gate. |
 | Content | Licensed forest photograph; official contact information only if supplied. | Public landing page and final content review. |
 
 The user supplied Supabase configuration and applied migrations `001`–`006`. Hosted SQL results report 47 foundation, 29 reporting, 10 repair, 44 analysis, 66 priority, and 64 officer-workflow assertions passed. Registration/email confirmation/login passed by user confirmation; the Gemini key is present and accepted by the model catalog. With `GEMINI_MODEL=gemini-3.5-flash`, genuine inference succeeds and the live success/retry/concurrency test passed on 15 November 2026; the failure path remains verified with retained simulation reports. Two public QA identities and one QA officer identity (admin role granted by the user in the SQL Editor) remain in ignored `.env.e2e`; simulation data stays outside public totals/maps. Credentials stay in ignored local environment files or the host secret manager. Phases 1–5 are complete; completion of Phase 6 is not claimed.

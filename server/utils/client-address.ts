@@ -21,8 +21,8 @@ export interface ClientAddress {
 }
 
 /**
- * Production runs behind nginx on the same host, so the socket shows nginx for
- * every visitor. X-Forwarded-For counts only when the connection comes from
+ * Production runs behind the hosting provider's proxy, so the socket shows the
+ * proxy for every visitor. X-Forwarded-For counts only when the connection comes from
  * such an internal proxy, and is read from the right: the proxy appends the
  * address it saw, while everything to its left may be invented by the visitor.
  */
