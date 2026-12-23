@@ -41,6 +41,7 @@ RimbaGuard menjawab subtema **Lingkungan dan Keberlanjutan** dengan teknologi ya
 | Area | Fitur |
 |---|---|
 | Pelaporan | Asisten AI dengan pertanyaan pelengkap, draf privat yang bertahan setelah reload, formulir manual saat AI tidak tersedia, foto bukti JPEG/PNG/WebP sampai 5 MB, lokasi dari perangkat/peta/koordinat |
+| Pemantauan | Pelapor melihat status, pesan petugas, dan riwayat perkembangan laporannya, lalu dapat memperbaiki laporan bila petugas meminta informasi tambahan |
 | Analisis AI | Kategori indikasi, pengamatan visual, indikator, alasan, saran pemeriksaan, dan riwayat percobaan; keluaran divalidasi skema sebelum disimpan |
 | Prioritas | Skor `rimbaguard-priority-v1` dari keparahan, kelengkapan, kebaruan, dan laporan serupa, lengkap dengan alasan dan versinya |
 | Ruang petugas | Ringkasan, antrean prioritas, detail laporan, verifikasi/penolakan/permintaan informasi, tindak lanjut, publikasi, catatan internal, peta prioritas, dan analitik berbahasa sederhana |
@@ -194,8 +195,9 @@ Renderer memakai Playwright/Chromium dan Sharp yang sudah menjadi dependensi pro
 - **Video beranda:** *Drone Footage of Trees and Forest* karya Mikhail Nilov dari [Pexels](https://www.pexels.com/video/drone-footage-of-trees-and-forest-6989121/), sesuai [Pexels License](https://www.pexels.com/license/), dikompresi menjadi MP4 tanpa suara 1080p/720p beserta poster.
 - **Foto halaman Tentang:** carousel memuat satu ilustrasi hutan buatan OpenAI image generation dan empat foto Wikimedia Commons berlisensi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) yang dipotong untuk kartu: akar pohon mengkundor (Chamberlain of Nilai), Hutan Mangrove Langsa (M. Wildan Faris), orangutan sumatra di Bukit Lawang (HaidirAndiNovianto), dan Air Terjun Lorong Watu, Bengkulu Utara (RahmadHimawan Photography). Nama fotografer, tautan sumber, dan lisensi tampil di setiap kartu.
 - **Gambar dekoratif lain:** panorama hutan pada halaman masuk dan daftar dibuat dengan OpenAI image generation. Sumber, lisensi, dan prompt seluruh aset, termasuk aset yang pernah dipakai seperti foto Gunung Lempuyang (CC BY 4.0, Vyacheslav Argenberg), tercatat di [catatan aset](public/images/ATTRIBUTION.md).
+- **Laporan contoh di website:** tiga laporan pada peta publik (Taman Nasional Sebangau, Kabupaten Murung Raya, dan Hutan Lindung Sitahoan) memakai foto dokumentasi publik dari Wikimedia Commons karya ButetSinaga dan DenY Krisbiyantoro ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) serta IndoMet in the Heart of Borneo ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)). Ringkasan publiknya menyebut laporan tersebut sebagai laporan contoh. Deskripsinya mencantumkan sumber, lisensi, dan tanggal foto, serta menegaskan bahwa laporan itu bukan pengamatan langsung pelapor dan titik lokasinya merupakan perkiraan.
 - **Referensi desain:** susunan navigasi dan video beranda terinspirasi dari tata letak [Gojek.io](https://www.gojek.io/); logo dan media Gojek tidak digunakan.
 - **Library:** Nuxt/Vue, Tailwind CSS, Supabase SDK, Zod, Leaflet/OpenStreetMap, leaflet.markercluster, Chart.js, Sharp, Vitest, Playwright, axe-core, dan Inter (Fontsource), sesuai lisensi masing-masing. Peta dasar © OpenStreetMap contributors.
 
-Video, foto, dan gambar dekoratif bukan dokumentasi kejadian atau bukti suatu laporan.
+Video beranda, foto halaman Tentang, dan gambar dekoratif bukan dokumentasi kejadian atau bukti suatu laporan.
 
