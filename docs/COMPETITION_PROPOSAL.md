@@ -110,6 +110,7 @@ Sasaran adopsi pertama adalah Kesatuan Pengelolaan Hutan (KPH), balai taman nasi
 | Formulir manual | Judul, kategori, deskripsi, foto, waktu, dan lokasi; tetap berfungsi saat AI gagal. |
 | Bukti dan lokasi | Foto JPEG/PNG/WebP sampai 5 MB yang disimpan privat; lokasi dari perangkat, titik di peta, atau koordinat. |
 | Analisis awal AI | Kategori indikasi, pengamatan visual, alasan, saran pemeriksaan, dan riwayat percobaan. |
+| Pemantauan laporan | Pelapor melihat status, pesan petugas, dan riwayat perkembangan, lalu dapat memperbaiki laporan bila petugas meminta informasi tambahan. |
 | Ruang petugas | Antrean prioritas, verifikasi, permintaan informasi, penolakan, koreksi kategori, catatan internal, dan tindak lanjut. |
 | Peta dan analitik | Pengelompokan titik, filter, tren, kategori, dan tahap penanganan; tersedia juga dalam bentuk tabel. |
 | Publikasi terbatas | Peta publik hanya memuat ringkasan yang disetujui petugas dengan lokasi yang digeneralisasi. |
@@ -169,7 +170,7 @@ Laporan disimpan lebih dahulu sebelum analisis berjalan, sehingga gangguan layan
 | `supabase/` | Delapan migrasi database, kebijakan akses, dan bundel SQL siap jalan |
 | `tests/` | Unit test, tes browser, dan tes database |
 
-Laporan, draf, analisis, skor, dan audit tersimpan di PostgreSQL. Perubahan status dilakukan melalui fungsi transaksi yang memeriksa revisi dan peran pelaku. Foto hanya dapat dibuka pemilik atau petugas melalui tautan sementara, sedangkan publik menerima koordinat yang dibulatkan sekitar 1 km. Pengiriman ganda dicegah dengan kunci idempotensi, dan percobaan masuk dibatasi per alamat pengunjung.
+Laporan, draf, analisis, skor, dan audit tersimpan di PostgreSQL. Perubahan status dilakukan melalui fungsi transaksi yang memeriksa revisi dan peran pelaku. Foto hanya dapat dibuka pemilik atau petugas melalui tautan sementara. Publik hanya menerima ringkasan yang ditulis petugas dan koordinat yang dibulatkan sekitar 1 km; foto, deskripsi asli, identitas pelapor, dan hasil AI tetap privat agar pelapor tidak dapat dilacak, pelaku tidak mengetahui titik pasti yang dilaporkan, dan tuduhan yang belum terbukti tidak tersebar. Pengiriman ganda dicegah dengan kunci idempotensi, dan percobaan masuk dibatasi per alamat pengunjung.
 
 <!-- page: guide -->
 ## 5. PETUNJUK PENGGUNAAN DAN HASIL IMPLEMENTASI
@@ -193,14 +194,19 @@ Laporan, draf, analisis, skor, dan audit tersimpan di PostgreSQL. Perubahan stat
 1. Masuk dengan akun demo pelapor, atau daftar akun baru, lalu pilih **Laporkan ancaman**.
 2. Unggah foto dan ceritakan apa yang dilihat, lalu jawab pertanyaan asisten atau pilih **Saya tidak tahu**.
 3. Periksa draf, isi waktu dan lokasi, centang konfirmasi, lalu kirim.
-4. Buka **Laporan saya** untuk melihat status dan hasil analisis.
+4. Buka **Laporan saya** untuk melihat status, hasil analisis, dan riwayat perkembangan.
 
 **Sebagai petugas**
 
 1. Masuk dengan akun demo petugas. Halaman **Ringkasan** menampilkan kondisi laporan dan antrean prioritas.
-2. Buka **Laporan**, lalu pilih laporan yang akan ditinjau.
+2. Buka **Laporan** dan pilih laporan, termasuk yang baru dikirim dari akun pelapor.
 3. Periksa bukti, lokasi, analisis AI, dan komponen skor, kemudian pilih **Verifikasi laporan**, **Minta informasi tambahan**, atau **Tolak laporan**.
-4. Buka **Analitik** dan pilih sumber data **Data simulasi** dengan rentang **Semua waktu** untuk melihat contoh data yang lebih lengkap.
+4. Untuk laporan terverifikasi, buka **Publikasi peta publik**, tulis ringkasan tanpa identitas pelapor, lalu pilih **Publikasikan ke peta publik**.
+5. Di **Analitik**, pilih **Data simulasi** dan **Semua waktu** untuk melihat contoh data.
+
+**Sebagai pengunjung**
+
+Buka **Peta laporan** tanpa masuk, lalu pilih titik untuk membaca ringkasannya.
 
 <!-- page: ui-citizen -->
 ### 5.3 Instalasi Lokal
@@ -209,7 +215,7 @@ Prasyaratnya adalah Node.js 24 dan npm 11. Jalankan `npm ci`, salin `.env.exampl
 
 ### 5.4 Hasil Implementasi
 
-Gambar berikut diambil dari aplikasi yang berjalan pada 22 Desember 2026. Angka dan laporan pada gambar ruang petugas berasal dari data simulasi yang tersimpan di database dan diberi label.
+Gambar berikut diambil dari aplikasi yang berjalan pada 22-23 Desember 2026. Angka dan laporan pada gambar ruang petugas berasal dari data simulasi yang tersimpan di database dan diberi label, sedangkan gambar peta publik diambil dari website live.
 
 ![Gambar 3. Beranda](assets/proposal-2026/home-desktop.png)
 
@@ -230,18 +236,20 @@ Pada Gambar 7, foto uji tidak menunjukkan tanda kerusakan. AI menyatakan kategor
 <!-- page: ui-map -->
 ![Gambar 9. Peta prioritas petugas dengan pengelompokan titik](assets/proposal-2026/officer-map.png)
 
+![Gambar 10. Peta publik dengan ringkasan dari petugas dan koordinat yang dibulatkan](assets/proposal-2026/map-public.png)
+
 Peta dasar: © OpenStreetMap contributors, ODbL. [9]
 
-![Gambar 10. Beranda dan pelaporan pada layar ponsel](assets/proposal-2026/mobile-pair.svg)
+![Gambar 11. Beranda dan pelaporan pada layar ponsel](assets/proposal-2026/mobile-pair.svg)
 
-<!-- page: testing -->
+<!-- page: testing flow -->
 ### 5.5 Hasil Pengujian
 
 | Pemeriksaan | Waktu dan hasil |
 |---|---|
-| Website live | 22 Desember 2026: halaman, login, lupa kata sandi, batas percobaan per pengunjung, dan analisis AI berhasil diuji di rimbaguard.vercel.app. |
+| Website live | 22 Desember 2026: halaman, login, lupa kata sandi, batas percobaan per pengunjung, dan analisis AI berhasil diuji di rimbaguard.vercel.app. 23 Desember 2026: versi dengan coba ulang otomatis ke Gemini aktif, dan peta publik menampilkan lima laporan yang dipublikasikan petugas. |
 | Unit test | 23 Desember 2026: 407 tes dalam 25 berkas lulus. Tes ini dijalankan ulang otomatis sebelum setiap deploy. |
-| Pemeriksaan tipe dan build | 22 Desember 2026: lulus. |
+| Pemeriksaan tipe dan build | 23 Desember 2026: lulus. |
 | Aksesibilitas | 22 Desember 2026: pemindaian axe WCAG 2.2 AA lulus untuk halaman publik, pelapor, dan petugas. |
 | Peta dan privasi | 22 Desember 2026: tiga skenario lulus, termasuk penolakan akses warga ke data petugas. |
 | Lupa kata sandi | 21 Desember 2026: alur lengkap berhasil diuji dengan email sungguhan. |
@@ -255,7 +263,7 @@ Peta dasar: © OpenStreetMap contributors, ODbL. [9]
 1. Melakukan uji coba bersama satu KPH atau balai taman nasional.
 2. Menambahkan pemberitahuan perkembangan laporan dan penugasan petugas.
 3. Menyediakan mode luring untuk wilayah dengan sinyal lemah.
-4. Mengevaluasi akurasi analisis AI pada kumpulan foto lapangan yang diberi label oleh petugas.
+4. Mengevaluasi akurasi AI pada foto lapangan yang diberi label oleh petugas.
 5. Mengkaji integrasi dengan sistem pengaduan dan patroli lembaga setelah tata kelola data disepakati.
 
 Keberhasilan uji coba akan diukur dengan tiga indikator: persentase laporan yang memuat foto, waktu, dan lokasi lengkap; waktu dari laporan masuk hingga keputusan petugas; serta proporsi laporan yang memerlukan informasi tambahan.
@@ -272,9 +280,9 @@ Pelaporan oleh masyarakat selalu gratis, dan data pelapor tidak dijual. Pembiaya
 
 ### 6.3 Batasan Saat Ini
 
-RimbaGuard adalah alat bantu pelaporan dan pemeriksaan, bukan pemantauan satelit atau sistem penetapan pelanggaran hukum. Bobot prioritas merupakan aturan awal, dan keyakinan AI belum terkalibrasi secara statistik. Akurasi pada foto lapangan serta dampaknya terhadap kecepatan penanganan belum diukur dan menjadi agenda uji coba.
+RimbaGuard adalah alat bantu pelaporan dan pemeriksaan, bukan pemantauan satelit atau sistem penetapan pelanggaran hukum. Bobot prioritas merupakan aturan awal, dan keyakinan AI belum terkalibrasi secara statistik. Akurasi pada foto lapangan serta dampaknya terhadap kecepatan penanganan belum diukur dan menjadi agenda uji coba. Versi lomba memakai kuota gratis Gemini API; penerapan nyata memerlukan tier berbayar agar kuota dan ketentuan penggunaan data sesuai kebutuhan lembaga.
 
-<!-- page: references -->
+<!-- page: references flow -->
 ## DAFTAR PUSTAKA
 
 [1] Himpunan Mahasiswa Teknik Informatika (HIMATIF), Politeknik Negeri Indramayu. (2026). *Guidebook IT Competition 2026*. Tema dan subtema: hlm. 2; pengumpulan: hlm. 8; cabang Web Development: hlm. 22-26.
@@ -318,6 +326,8 @@ Pemetaan ini mengikuti matriks penilaian babak penyisihan cabang Web Development
 **AI coding assistant.** OpenAI Codex/ChatGPT dan Claude Code (Anthropic) membantu perencanaan, pengembangan dan peninjauan kode, pengujian, antarmuka, serta dokumentasi. Tim meninjau setiap hasil dan bertanggung jawab atas karya ini.
 
 **Video dan gambar.** Video beranda berasal dari *Drone Footage of Trees and Forest* karya Mikhail Nilov di Pexels, sesuai Pexels License. [10] Foto hutan pada halaman Tentang berasal dari Wikimedia Commons berlisensi CC BY-SA 4.0 dan mencantumkan nama fotografernya. Ilustrasi hutan pada halaman Tentang serta halaman masuk dan daftar dibuat dengan OpenAI image generation. Semuanya bersifat dekoratif, bukan dokumentasi kejadian. Rinciannya tercatat di public/images/ATTRIBUTION.md.
+
+**Data contoh di website.** Tiga laporan contoh pada peta publik memakai foto dokumentasi publik dari Wikimedia Commons karya ButetSinaga dan DenY Krisbiyantoro (CC BY-SA 4.0) serta IndoMet in the Heart of Borneo (CC BY 2.0). Ringkasan publiknya menyebut laporan tersebut sebagai laporan contoh, dan deskripsinya mencantumkan sumber, lisensi, dan tanggal foto serta menegaskan bahwa laporan itu bukan pengamatan langsung pelapor.
 
 **Referensi desain.** Susunan navigasi dan video beranda terinspirasi dari tata letak Gojek.io. Logo dan media Gojek tidak digunakan.
 

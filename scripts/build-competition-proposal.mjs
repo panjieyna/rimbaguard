@@ -24,8 +24,8 @@ if (privateCopy) {
   await mkdir(path.dirname(output), { recursive: true })
 }
 const fills = {
-  JURI_PELAPOR_PASSWORD: privateCopy ? `\`${process.env.JURI_PELAPOR_PASSWORD}\`` : 'Tercantum pada salinan proposal untuk juri',
-  JURI_PETUGAS_PASSWORD: privateCopy ? `\`${process.env.JURI_PETUGAS_PASSWORD}\`` : 'Tercantum pada salinan proposal untuk juri',
+  JURI_PELAPOR_PASSWORD: privateCopy ? `\`${process.env.JURI_PELAPOR_PASSWORD}\`` : 'Tercantum pada salinan juri',
+  JURI_PETUGAS_PASSWORD: privateCopy ? `\`${process.env.JURI_PETUGAS_PASSWORD}\`` : 'Tercantum pada salinan juri',
 }
 if (privateCopy && (!process.env.JURI_PELAPOR_PASSWORD || !process.env.JURI_PETUGAS_PASSWORD)) throw new Error('.env.juri is missing a demo password')
 await mkdir(assetDir, { recursive: true })
@@ -76,7 +76,8 @@ for (const match of text.matchAll(/!\[[^\]]*\]\(([^)]+\.png)\)/g)) {
   if (!local.startsWith(root + path.sep)) throw new Error('Image path must remain inside the repository')
   if (!mediaUrls.has(local)) mediaUrls.set(local, `data:image/jpeg;base64,${(await sharp(local).jpeg({ quality: 93, chromaSubsampling: '4:4:4', mozjpeg: true }).toBuffer()).toString('base64')}`)
 }
-const groups = [...text.matchAll(/<!-- page: ([a-z-]+) -->\s*([\s\S]*?)(?=<!-- page: |$)/g)].map(match => ({ id: match[1], markdown: match[2] }))
+// `<!-- page: name -->` starts a new sheet; `<!-- page: name flow -->` continues on the current one.
+const groups = [...text.matchAll(/<!-- page: ([a-z-]+)( flow)? -->\s*([\s\S]*?)(?=<!-- page: |$)/g)].map(match => ({ id: match[1], flow: Boolean(match[2]), markdown: match[3] }))
 if (groups.length < 12) throw new Error('Proposal page markers are missing')
 // The six parts required by the Web Development branch (guidebook page 23).
 const expected = ['1. PENDAHULUAN', '2. SOLUSI DAN NILAI INOVASI', '3. TARGET PENGGUNA DAN FITUR UTAMA', '4. ARSITEKTUR SISTEM DAN SPESIFIKASI TEKNOLOGI', '5. PETUNJUK PENGGUNAAN DAN HASIL IMPLEMENTASI', '6. POTENSI PENGEMBANGAN']
@@ -122,7 +123,7 @@ function render(markdown, groupId) {
         i++
       }
       i--
-      out.push(`<table><thead><tr>${rows[0].map(cell => `<th scope="col">${inline(cell)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(row => `<tr>${row.map(cell => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`)
+      out.push(`<table data-src="${groupId}"><thead><tr>${rows[0].map(cell => `<th scope="col">${inline(cell)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(row => `<tr>${row.map(cell => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`)
       continue
     }
     if (/^\d+\. /.test(line)) {
@@ -140,7 +141,7 @@ function render(markdown, groupId) {
   }
   return out.join('\n')
 }
-const sections = groups.map(group => `<section class="source-group" data-group="${group.id}">${render(group.markdown, group.id)}</section>`).join('\n')
+const sections = groups.map(group => `<section class="source-group" data-group="${group.id}"${group.flow ? ' data-flow' : ''}>${render(group.markdown, group.id)}</section>`).join('\n')
 const stylesheet = `
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
@@ -175,13 +176,13 @@ figcaption { text-align: center; font-size: 10.5pt; line-height: 1.25; margin-to
 .sheet[data-group="ui-insight"] .figure img { max-height: 92mm; }
 .sheet[data-group="ui-map"] .figure img { max-height: 92mm; }
 .sheet[data-group="ui-map"] .figure:last-of-type img { max-height: 112mm; }
-.sheet[data-group="rubric"] th:first-child { width: 32%; }
-.sheet[data-group="rubric"] th:nth-child(2) { width: 13%; }
+table[data-src="rubric"] th:first-child { width: 32%; }
+table[data-src="rubric"] th:nth-child(2) { width: 13%; }
 .sheet[data-group="guide"] table th:first-child { width: 44%; }
 .sheet[data-group="guide"] table:has(th:nth-child(3)) th:first-child { width: 18%; }
 .sheet[data-group="guide"] table:has(th:nth-child(3)) th:nth-child(2) { width: 44%; }
 .sheet[data-group="guide"] td code { overflow-wrap: normal; white-space: nowrap; }
-.sheet[data-group="references"] p { line-height: 1.35; margin-bottom: 4mm; text-align: left; }
+.reference { line-height: 1.35; margin-bottom: 4mm; text-align: left; }
 .sheet[data-group="cover"] .sheet-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .sheet[data-group="cover"] h1 { margin-bottom: 4mm; color: #173D32; }
 .sheet[data-group="cover"] h1:nth-child(2) { text-transform: uppercase; margin-top: 2mm; letter-spacing: .04em; }
@@ -271,8 +272,9 @@ try {
       if (overflow(body)) throw new Error(`Block exceeds page: ${group}`)
       return body
     }
+    let body = null
     for (const source of sources) {
-      let body = newSheet(source.dataset.group)
+      if (!body || !source.hasAttribute('data-flow')) body = newSheet(source.dataset.group)
       for (const node of [...source.children]) body = place(node, body, source.dataset.group)
     }
     document.querySelector('#source').remove()
