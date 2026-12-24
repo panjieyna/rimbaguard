@@ -17,17 +17,17 @@ Disusun oleh tim **semogabisamagang**
 | Daniel Simanjuntak | 11S24021 | Anggota |
 | Kifran Hutasoit | 11S24028 | Anggota |
 
-**IT COMPETITION 2026**
-
-**HIMPUNAN MAHASISWA TEKNIK INFORMATIKA (HIMATIF)**
-
-**POLITEKNIK NEGERI INDRAMAYU**
-
 | Akses karya | Tautan |
 |---|---|
 | Website | [rimbaguard.vercel.app](https://rimbaguard.vercel.app) |
 | Repositori publik | [github.com/panjieyna/rimbaguard](https://github.com/panjieyna/rimbaguard) |
 | Video demo | [youtu.be/fzMS7MFxTsk](https://youtu.be/fzMS7MFxTsk) |
+
+**IT COMPETITION 2026**
+
+**HIMPUNAN MAHASISWA TEKNIK INFORMATIKA (HIMATIF)**
+
+**POLITEKNIK NEGERI INDRAMAYU**
 
 Tema: *Empowering Innovation Through Technology* · Subtema: Lingkungan dan Keberlanjutan
 

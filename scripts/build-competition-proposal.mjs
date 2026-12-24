@@ -184,19 +184,25 @@ table[data-src="rubric"] th:nth-child(2) { width: 13%; }
 .sheet[data-group="guide"] td code { overflow-wrap: normal; white-space: nowrap; }
 .reference { line-height: 1.35; margin-bottom: 4mm; text-align: left; }
 .sheet[data-group="cover"] .sheet-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.sheet[data-group="cover"] h1 { margin-bottom: 4mm; color: #173D32; }
+.sheet[data-group="cover"] h1 { margin-bottom: 4mm; color: inherit; }
 .sheet[data-group="cover"] h1:nth-child(2) { text-transform: uppercase; margin-top: 2mm; letter-spacing: .04em; }
 .sheet[data-group="cover"] p { text-align: center; margin-bottom: 1mm; }
 .sheet[data-group="cover"] table { margin: 7mm 0 12mm; }
 .sheet[data-group="cover"] th:first-child { width: 55%; }
 .sheet[data-group="cover"] th:nth-child(2) { width: 23%; }
 .sheet[data-group="cover"] th:nth-child(3) { width: 22%; }
-.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) th:first-child { width: 34%; }
-.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) th:nth-child(2) { width: 66%; }
+/* The links on the cover are a plain, centred list, not a second ruled table. */
+.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) { width: auto; table-layout: auto; margin: 0; }
+.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) thead { display: none; }
+.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) td { border: 0; padding: .9mm 0; }
+.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) td:first-child { padding-right: 2.5mm; }
+.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) td:first-child::after { content: ":"; float: right; margin-left: 5mm; }
+/* The competition and organiser block sits at the foot of the cover. */
+.sheet[data-group="cover"] table + p { margin-top: auto; }
 .sheet[data-group="cover"] td,.sheet[data-group="cover"] th { font-size: 12pt; padding: 2.1mm; }
 .cover-logo { margin: 8mm 0; }
 .cover-logo img { width: 29mm; height: 29mm; }
-.sheet[data-group="cover"] p:last-child { margin-top: auto; color: #526052; font-size: 10.5pt; }
+.sheet[data-group="cover"] p:last-child { margin-top: 9mm; color: #526052; font-size: 10.5pt; }
 .sheet[data-group="preface"] p:nth-last-child(-n+2) { text-align: right; }
 .page-header { position: absolute; top: 15mm; left: 25.4mm; right: 25.4mm; display: flex; justify-content: space-between; border-bottom: .2mm solid #D2D9D0; font-size: 9pt; line-height: 1.4; padding-bottom: 1mm; color: #516351; }
 .page-footer { position: absolute; bottom: 13mm; left: 25.4mm; right: 25.4mm; display: flex; justify-content: space-between; font-size: 10.5pt; line-height: 1.5; color: #405340; }
