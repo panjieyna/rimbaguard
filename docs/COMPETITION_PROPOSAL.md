@@ -5,6 +5,10 @@
 
 **Asisten Pelaporan dan Prioritas Pemeriksaan Ancaman Hutan**
 
+Tema: ***Empowering Innovation Through Technology***
+
+Subtema: **Lingkungan dan Keberlanjutan**
+
 ![Logo RimbaGuard](../public/favicon.svg)
 
 Disusun oleh tim **semogabisamagang**
@@ -28,8 +32,6 @@ Disusun oleh tim **semogabisamagang**
 **HIMPUNAN MAHASISWA TEKNIK INFORMATIKA (HIMATIF)**
 
 **POLITEKNIK NEGERI INDRAMAYU**
-
-Tema: *Empowering Innovation Through Technology* · Subtema: Lingkungan dan Keberlanjutan
 
 <!-- page: contents -->
 ## DAFTAR ISI

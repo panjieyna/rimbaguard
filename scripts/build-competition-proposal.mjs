@@ -202,7 +202,8 @@ table[data-src="rubric"] th:nth-child(2) { width: 13%; }
 .sheet[data-group="cover"] td,.sheet[data-group="cover"] th { font-size: 12pt; padding: 2.1mm; }
 .cover-logo { margin: 8mm 0; }
 .cover-logo img { width: 29mm; height: 29mm; }
-.sheet[data-group="cover"] p:last-child { margin-top: 9mm; color: #526052; font-size: 10.5pt; }
+/* Theme and subtheme, right under the subtitle. */
+.sheet[data-group="cover"] h1 + h1 + p + p { margin-top: 4mm; }
 .sheet[data-group="preface"] p:nth-last-child(-n+2) { text-align: right; }
 .page-header { position: absolute; top: 15mm; left: 25.4mm; right: 25.4mm; display: flex; justify-content: space-between; border-bottom: .2mm solid #D2D9D0; font-size: 9pt; line-height: 1.4; padding-bottom: 1mm; color: #516351; }
 .page-footer { position: absolute; bottom: 13mm; left: 25.4mm; right: 25.4mm; display: flex; justify-content: space-between; font-size: 10.5pt; line-height: 1.5; color: #405340; }
