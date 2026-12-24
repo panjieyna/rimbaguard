@@ -181,6 +181,7 @@ Laporan, draf, analisis, skor, dan audit tersimpan di PostgreSQL. Perubahan stat
 |---|---|
 | Website | [rimbaguard.vercel.app](https://rimbaguard.vercel.app) |
 | Repositori publik | [github.com/panjieyna/rimbaguard](https://github.com/panjieyna/rimbaguard) |
+| Video demo | [youtu.be/ZPukRk-Xe7g](https://youtu.be/ZPukRk-Xe7g) |
 
 | Akun demo | Email | Kata sandi |
 |---|---|---|
