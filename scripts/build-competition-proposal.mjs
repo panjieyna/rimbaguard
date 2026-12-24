@@ -161,8 +161,8 @@ code { font-family: "Times New Roman", Times, serif; overflow-wrap: anywhere; }
 ol { margin: 0 0 3mm; padding-left: 7mm; }
 li { margin: 0 0 1.5mm; padding-left: 1mm; text-align: justify; }
 table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; line-height: 1.25; font-size: 12pt; table-layout: fixed; }
-th,td { text-align: left; vertical-align: top; padding: 2.2mm 2.3mm; border-bottom: .2mm solid #CBD3C9; overflow-wrap: anywhere; }
-th { font-weight: bold; background: #EEF2E9; border-top: .4mm solid #657B65; }
+th,td { text-align: left; vertical-align: top; padding: 2.2mm 2.3mm; border: .25mm solid #A3B1A1; overflow-wrap: anywhere; }
+th { font-weight: bold; background: #EEF2E9; }
 table:has(th:nth-child(2):last-child) th:first-child { width: 31%; }
 blockquote { margin: 4mm 0; padding: 3mm 4mm; border-left: .7mm solid #557255; background: #F5F7F1; text-align: left; }
 .standalone-title { font-weight: bold; text-align: left; margin: 0 0 3mm; }
@@ -184,8 +184,8 @@ table[data-src="rubric"] th:nth-child(2) { width: 13%; }
 .sheet[data-group="guide"] td code { overflow-wrap: normal; white-space: nowrap; }
 .reference { line-height: 1.35; margin-bottom: 4mm; text-align: left; }
 .sheet[data-group="cover"] .sheet-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.sheet[data-group="cover"] h1 { margin-bottom: 4mm; color: inherit; }
-.sheet[data-group="cover"] h1:nth-child(2) { text-transform: uppercase; margin-top: 2mm; letter-spacing: .04em; }
+.sheet[data-group="cover"] h1 { margin-bottom: 0; color: inherit; }
+.sheet[data-group="cover"] h1:nth-child(2) { text-transform: uppercase; margin-top: 0; letter-spacing: .04em; }
 .sheet[data-group="cover"] p { text-align: center; margin-bottom: 1mm; }
 .sheet[data-group="cover"] table { margin: 7mm 0 12mm; }
 .sheet[data-group="cover"] th:first-child { width: 55%; }
@@ -200,10 +200,11 @@ table[data-src="rubric"] th:nth-child(2) { width: 13%; }
 /* The competition and organiser block sits at the foot of the cover. */
 .sheet[data-group="cover"] table + p { margin-top: auto; }
 .sheet[data-group="cover"] td,.sheet[data-group="cover"] th { font-size: 12pt; padding: 2.1mm; }
-.cover-logo { margin: 8mm 0; }
+.cover-logo { margin: 10mm 0 9mm; }
 .cover-logo img { width: 29mm; height: 29mm; }
-/* Theme and subtheme, right under the subtitle. */
-.sheet[data-group="cover"] h1 + h1 + p + p { margin-top: 4mm; }
+/* Title, product name and subtitle read as one block; the theme block and the logo get air around them. */
+.sheet[data-group="cover"] h1 + h1 + p { margin-top: 4mm; }
+.sheet[data-group="cover"] h1 + h1 + p + p { margin-top: 9mm; }
 .sheet[data-group="preface"] p:nth-last-child(-n+2) { text-align: right; }
 .page-header { position: absolute; top: 15mm; left: 25.4mm; right: 25.4mm; display: flex; justify-content: space-between; border-bottom: .2mm solid #D2D9D0; font-size: 9pt; line-height: 1.4; padding-bottom: 1mm; color: #516351; }
 .page-footer { position: absolute; bottom: 13mm; left: 25.4mm; right: 25.4mm; display: flex; justify-content: space-between; font-size: 10.5pt; line-height: 1.5; color: #405340; }
