@@ -191,6 +191,8 @@ table[data-src="rubric"] th:nth-child(2) { width: 13%; }
 .sheet[data-group="cover"] th:first-child { width: 55%; }
 .sheet[data-group="cover"] th:nth-child(2) { width: 23%; }
 .sheet[data-group="cover"] th:nth-child(3) { width: 22%; }
+.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) th:first-child { width: 34%; }
+.sheet[data-group="cover"] table:has(th:nth-child(2):last-child) th:nth-child(2) { width: 66%; }
 .sheet[data-group="cover"] td,.sheet[data-group="cover"] th { font-size: 12pt; padding: 2.1mm; }
 .cover-logo { margin: 8mm 0; }
 .cover-logo img { width: 29mm; height: 29mm; }

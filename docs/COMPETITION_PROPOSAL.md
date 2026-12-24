@@ -23,6 +23,12 @@ Disusun oleh tim **semogabisamagang**
 
 **POLITEKNIK NEGERI INDRAMAYU**
 
+| Akses karya | Tautan |
+|---|---|
+| Website | [rimbaguard.vercel.app](https://rimbaguard.vercel.app) |
+| Repositori publik | [github.com/panjieyna/rimbaguard](https://github.com/panjieyna/rimbaguard) |
+| Video demo | [youtu.be/fzMS7MFxTsk](https://youtu.be/fzMS7MFxTsk) |
+
 Tema: *Empowering Innovation Through Technology* · Subtema: Lingkungan dan Keberlanjutan
 
 <!-- page: contents -->
@@ -181,7 +187,7 @@ Laporan, draf, analisis, skor, dan audit tersimpan di PostgreSQL. Perubahan stat
 |---|---|
 | Website | [rimbaguard.vercel.app](https://rimbaguard.vercel.app) |
 | Repositori publik | [github.com/panjieyna/rimbaguard](https://github.com/panjieyna/rimbaguard) |
-| Video demo | [youtu.be/ZPukRk-Xe7g](https://youtu.be/ZPukRk-Xe7g) |
+| Video demo | [youtu.be/fzMS7MFxTsk](https://youtu.be/fzMS7MFxTsk) |
 
 | Akun demo | Email | Kata sandi |
 |---|---|---|
