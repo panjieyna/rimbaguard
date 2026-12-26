@@ -5,6 +5,7 @@
 | | |
 |---|---|
 | **Website live** | [rimbaguard.vercel.app](https://rimbaguard.vercel.app) |
+| **Video demo** | [youtu.be/fzMS7MFxTsk](https://youtu.be/fzMS7MFxTsk) |
 | **Proposal** | [WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf](docs/WEBDEVELOPMENT_semogabisamagang_INSTITUTTEKNOLOGIDEL.pdf) |
 | **Akun demo** | Akun pelapor dan petugas ada pada bagian 5.1 proposal; kata sandinya hanya tercantum di salinan yang dikumpulkan ke panitia |
 | **Kompetisi** | Web Development · IT Competition 2026, HIMATIF Politeknik Negeri Indramayu |
