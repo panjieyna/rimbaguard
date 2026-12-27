@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-22",
-  "status": "Entries dated 2026-12-22 are used in the proposal; older entries are kept from November",
+  "capturedAt": "2026-12-23",
+  "status": "Entries dated 2026-12-22 or later are used in the proposal; older entries are kept from November",
   "outputScale": 2,
   "reportMutations": 0,
   "aiGenerationRequests": 0,
@@ -58,20 +58,20 @@
     },
     {
       "name": "map-public",
-      "route": "/map",
+      "route": "/map?report=[published-id]",
       "file": "docs/assets/proposal-2026/map-public.png",
-      "date": "2026-11-22",
-      "source": "actual local browser",
+      "date": "2026-12-23",
+      "source": "live site rimbaguard.vercel.app, logged out, cropped to map and selected-report panel",
       "simulation": false,
       "viewport": {
-        "width": 1280,
-        "height": 900
+        "width": 1440,
+        "height": 1100
       },
       "imagePixels": {
-        "width": 2560,
-        "height": 1800
+        "width": 2464,
+        "height": 1362
       },
-      "sha256": "cb3d702f59bb741b2d8bea26094011d3ad2582aa8bb16b04121b4bf518e3dc42"
+      "sha256": "6cb18f48d23e8c9a04d8d1aa81ea05cc125294d07288817eaaa93a4ce8e954c3"
     },
     {
       "name": "home-mobile",
